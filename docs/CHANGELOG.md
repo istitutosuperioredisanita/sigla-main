@@ -1,3 +1,92 @@
+## Release 8.0.45  -- _November 30, 2026_ 
+**Changes**
+
+>**MOdificato nel codice pl/sql Configurazione Cnr con Configurazione Sigla**
+>
+>[ebc59224735761e](https://github.com/istitutosuperioredisanita/sigla-main/commit/ebc59224735761e) csalvio *November 30, 2026*
+
+>**MOdificato nel codice java Configurazione Cne con Configurazione Sigla**
+>
+>[968685c82cef19f](https://github.com/istitutosuperioredisanita/sigla-main/commit/968685c82cef19f) csalvio *November 30, 2026*
+
+>**Fix ricerca uo assegnatario bene**
+>
+>[31ccef0c73a0a1d](https://github.com/istitutosuperioredisanita/sigla-main/commit/31ccef0c73a0a1d) raffaele.pagano *November 30, 2026*
+
+>**Fix varie**
+>
+>[157327242f476f4](https://github.com/istitutosuperioredisanita/sigla-main/commit/157327242f476f4) raffaele.pagano *November 30, 2026*
+
+>**1. Rifacimento mappa gestione beni**
+> * `2. Nuovi test su Reverse Charge`
+> * `3. Correzione messaggio monitoraggio consistenza di cassa`
+> * `4. Fattura Passiva: possibilità di navigare sui beni collegati`
+> * `5. Fix varie`
+>
+>[d5c82d62b862f0a](https://github.com/istitutosuperioredisanita/sigla-main/commit/d5c82d62b862f0a) raffaele.pagano *November 30, 2026*
+
+>**removed as in UNITA_ORGANIZZATIVA UNITA_ORGANIZZATIVA_ASS**
+>
+>[84e0d09059e4d13](https://github.com/istitutosuperioredisanita/sigla-main/commit/84e0d09059e4d13) salvio_ciro *November 30, 2026*
+
+>**Fix anomalia calcolo valore iniziale inventario e varie**
+>
+>[3360b52f3d05e5b](https://github.com/istitutosuperioredisanita/sigla-main/commit/3360b52f3d05e5b) raffaele.pagano *November 30, 2026*
+
+>**Registro inventario - Fix quadratura tra cruscotto e gestione beni**
+>
+>[f36d13db41c47b6](https://github.com/istitutosuperioredisanita/sigla-main/commit/f36d13db41c47b6) raffaele.pagano *November 30, 2026*
+
+>**fix: aggiornata la view di consultazione dell'inventario per mostrare anche i beni senza nessun buono di carico, e resa possibile la consultazione da gestione bene anche dalla uo ente**
+>
+>[bb0edacc8f3187a](https://github.com/istitutosuperioredisanita/sigla-main/commit/bb0edacc8f3187a) marco.spasiano *November 30, 2026*
+
+>**ANAGRAFICA BENE - inserita l'informazione del Flag Totalmente Scaricato , anche tra i filtri di ricerca**
+>
+>[9160da6b1d89fde](https://github.com/istitutosuperioredisanita/sigla-main/commit/9160da6b1d89fde) tomada_valentina *November 30, 2026*
+
+>**fix: cambiato VALORE_UNITARIO con VALORE_INIZIALE**
+>
+>[9e908fa4d21d380](https://github.com/istitutosuperioredisanita/sigla-main/commit/9e908fa4d21d380) marco.spasiano *November 30, 2026*
+
+>**Registro inventario - Fix quadratura tra cruscotto e gestione beni**
+> * `# Conflicts:`
+> * `#	src/main/resources/expsigladb/View/V_CONS_REGISTRO_INVENTARIO.sql`
+> * `#	src/main/resources/expsigladb/View/V_CONS_REGISTRO_INVENTARIO_H2.sql`
+> * `#	src/main/webapp/META-INF/it/cnr/contab/config00/sto/bulk/Unita_organizzativaBulkPersistentInfo.xml`
+>
+>[70aa32a7db5b663](https://github.com/istitutosuperioredisanita/sigla-main/commit/70aa32a7db5b663) raffaele.pagano *November 30, 2026*
+
+>**ci(nightly): verify invece di integration-test, timeout,**
+> * `jacoco skip, report e artifact`
+>
+>[5db3cbe2a84e44b](https://github.com/istitutosuperioredisanita/sigla-main/commit/5db3cbe2a84e44b) CI tuning *November 21, 2026*
+
+>**Eliminata la schedulazione**
+>
+>[daef1ee59de0066](https://github.com/istitutosuperioredisanita/sigla-main/commit/daef1ee59de0066) csalvio *November 12, 2026*
+
+>**eliminato cleanup-untagged**
+>
+>[11b686b5cd1e1ad](https://github.com/istitutosuperioredisanita/sigla-main/commit/11b686b5cd1e1ad) csalvio *November 12, 2026*
+
+>**cleanup-untagged.yml**
+>
+>[152eda7e3b08486](https://github.com/istitutosuperioredisanita/sigla-main/commit/152eda7e3b08486) csalvio *November 12, 2026*
+
+>**cleanup-packages.yml**
+>
+>[54c0d13f6b40de5](https://github.com/istitutosuperioredisanita/sigla-main/commit/54c0d13f6b40de5) salvio_ciro *November 12, 2026*
+
+>**Modifica Title Pgaina COnfigurazione CNR**
+>
+>[ebdc1fc93d87e04](https://github.com/istitutosuperioredisanita/sigla-main/commit/ebdc1fc93d87e04) csalvio *November 12, 2026*
+
+>**Bumped version to 8.044**
+>
+>[46f2cfc386782e4](https://github.com/istitutosuperioredisanita/sigla-main/commit/46f2cfc386782e4) dirgensa *November 10, 2026*
+
+
 ## Release 8.044  -- _November 10, 2026_ 
 **Changes**
 
