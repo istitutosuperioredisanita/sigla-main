@@ -1362,7 +1362,10 @@ public class TestataProgettiRicercaBP extends AllegatiProgettoCRUDBP<AllegatoGen
     private boolean isAnagraficheProgettoEdit(){
         ProgettoBulk progetto = (ProgettoBulk) getModel();
         if(progetto != null){
-            if(progetto.getOtherField().isStatoAnnullato() ||
+            if(this instanceof  AmministraTestataProgettiRicercaBP){
+                return true;
+            }
+            if(     progetto.getOtherField().isStatoAnnullato() ||
                     progetto.getOtherField().isStatoChiuso() ||
                     progetto.isProgettoScaduto() ||
                     !isSaveButtonEnabled()) {
