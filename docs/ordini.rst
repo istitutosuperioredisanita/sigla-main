@@ -64,6 +64,14 @@ Riscontro Ordine-Fattura
 
 La parte finale di riscontro a valore si occupa dell’associazione Ordine-Fattura (compreso Nota Credito/Debito). La fattura può essere di due tipi:
 
+**Fattura non da Ordini:**
+
+Questa casistica prevede:
+
+- Aggiornamento disponibilità attraverso l’impegno (contabilità parallela) o controlla il budget (economica pura);
+- Aggiornamento del fatturato su Impegno;
+- Gestione dell’inventariazione (anche la fattura 'non da ordini' può gestire un bene inventariabile ed in questo caso alimenta il transito beni come avviene per una fattura da ordini).
+
 **Fattura da Ordini:**
 
 - Richiede obbligatoriamente l’Ordine;
@@ -71,14 +79,6 @@ La parte finale di riscontro a valore si occupa dell’associazione Ordine-Fattu
 - Aggiorna gli estremi della fattura sull’ordine;
 - Aggiorna gli estremi della fattura sull’inventario (eventuale);
 - Viene verificata la quadratura rispetto all’ordine di riferimento e al documento elettronico ricevuto.
-
-**Fattura non da Ordini:**
-
-Questa casistica prevede:
-
-- Aggiornamento disponibilità attraverso l’impegno (contabilità parallela) o controlla il budget (economica pura);
-- Aggiornamento del fatturato su Impegno;
-- Gestione dell’inventariazione.
 
 Fattura da Ordini - Casi di Riscontro a valore
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
