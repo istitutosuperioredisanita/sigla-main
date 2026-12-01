@@ -1,7 +1,7 @@
 Gestione Magazzino
 ==================
 
-La gestione del Magazzino è strettamente legata alla gestione Ordini e le operazioni possibili non cambiano rispetto alla gestione Economico Patrimoniale, se non per le regole e procedure di valorizzazione giacenze finali ai fini del Bilancio Civilistico.
+La gestione del Magazzino è strettamente legata alla gestione Ordini e le operazioni possibili non cambiano rispetto alla presenza dell'Economico Patrimoniale, se non per le regole e procedure di valorizzazione giacenze finali ai fini del Bilancio Civilistico.
 
 L’obiettivo fondamentale della gestione di Magazzino è tenere sotto controllo le giacenze, per articoli e Magazzino a giacenza, e poter effettuare gli ordini in tempo e secondo necessità, soprattutto per articoli di cui l’Ente non può restare sprovvisto e di cui deve sempre sapere le quantità disponibili. Chiaramente ai fini del Bilancio civilistico diventa importante il valore delle giacenze come anche il valore patrimoniale dei beni in inventario.
 
