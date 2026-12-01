@@ -1,3 +1,71 @@
+## Release 8.0.46  -- _December 01, 2026_ 
+**Changes**
+
+>**Create inventario.rst**
+>
+>[14199a3cf18e5da](https://github.com/istitutosuperioredisanita/sigla-main/commit/14199a3cf18e5da) patriziavillani *December 01, 2026*
+
+>**Aggiornato messassio siope con la versione 1.8.1 del 30 Novembre 2026**
+>
+>[f1cd6d8505e37fa](https://github.com/istitutosuperioredisanita/sigla-main/commit/f1cd6d8505e37fa) csalvio *December 01, 2026*
+
+>**Update ordini.rst**
+>
+>[3172e693068c326](https://github.com/istitutosuperioredisanita/sigla-main/commit/3172e693068c326) patriziavillani *December 01, 2026*
+
+>**Update magazzino.rst**
+>
+>[b863da5839a4948](https://github.com/istitutosuperioredisanita/sigla-main/commit/b863da5839a4948) patriziavillani *December 01, 2026*
+
+>**Update ordini.rst**
+>
+>[cbe4528e3668849](https://github.com/istitutosuperioredisanita/sigla-main/commit/cbe4528e3668849) patriziavillani *December 01, 2026*
+
+>**Update index.rst**
+>
+>[c68ebfc541771b5](https://github.com/istitutosuperioredisanita/sigla-main/commit/c68ebfc541771b5) patriziavillani *December 01, 2026*
+
+>**Create magazzino.rst**
+>
+>[1cbecc2f4b36613](https://github.com/istitutosuperioredisanita/sigla-main/commit/1cbecc2f4b36613) patriziavillani *December 01, 2026*
+
+>**Create ordini.rst**
+>
+>[0e4bc78e8d16761](https://github.com/istitutosuperioredisanita/sigla-main/commit/0e4bc78e8d16761) patriziavillani *December 01, 2026*
+
+>**Bumped version to 8.0.45**
+>
+>[8f93796cd2e7171](https://github.com/istitutosuperioredisanita/sigla-main/commit/8f93796cd2e7171) dirgensa *November 30, 2026*
+
+>**Buoni scarico/trasferimento: selezionatore beni comune e fix "Filtra beni"**
+> * `- Buono scarico/trasferimento sul selezionatore comune con &quot;Filtra beni&quot;`
+> * `- I filtri della prima ricerca e quelli successivi si vedono in &quot;Filtra beni&quot; e si sommano a ogni ricerca`
+> * `- Hook &quot;close&quot;: chiudendo la ricerca si resta sul selezionatore`
+> * `- Filtro eseguito nel contesto del documento (evita ORA-01002)`
+>
+>[a9641a357f5ba3e](https://github.com/istitutosuperioredisanita/sigla-main/commit/a9641a357f5ba3e) davide-mirra *November 30, 2026*
+
+>**Gestione massiva utenze da file Excel**
+> * `Nuova funzionalità per inserire o cancellare in blocco accessi, ruoli e`
+> * `abilitazioni ordini magazzino degli utenti tramite file .xlsx.`
+> * `- AbilitazioniMassiveUtentiBP: validazione del file, controllo dei codici`
+> * `sul DB, esecuzione dell&#x27;operazione e archiviazione del file`
+> * `- UtenteComponent: nuovi metodi cercaPerChiave e applicaOperazioneMassiva`
+> * `- DTO, BulkInfo, JSP e configurazione dei 3 BP in utenze01.xml`
+> * `- Liquibase: menu e accessi per le 3 gestioni`
+>
+>[51bac060973536f](https://github.com/istitutosuperioredisanita/sigla-main/commit/51bac060973536f) Davide Mirra *November 30, 2026*
+
+>**fix Gestione massiva utenze da file Excel**
+>
+>[20e018f7a0e7984](https://github.com/istitutosuperioredisanita/sigla-main/commit/20e018f7a0e7984) Davide Mirra *November 30, 2026*
+
+>**Fix NPE righe economiche documenti generici attivi: il riferimento alla riga padre non veniva ripristinato dal caricamento DB:**
+> * `ora è valorizzato nella Home e gestito nella validate del controller.`
+>
+>[29fc77c2e9cd0e4](https://github.com/istitutosuperioredisanita/sigla-main/commit/29fc77c2e9cd0e4) davide-mirra *November 30, 2026*
+
+
 ## Release 8.0.45  -- _November 30, 2026_ 
 **Changes**
 
