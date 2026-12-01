@@ -7,7 +7,7 @@ name: sigla
 releaseDate: '2026-12-01'
 url: 'https://github.com/consiglionazionaledellericerche/sigla-main'
 applicationSuite: jada
-softwareVersion: 8.0.46
+softwareVersion: 8.0.47
 developmentStatus: stable
 softwareType: standalone/web
 platforms:

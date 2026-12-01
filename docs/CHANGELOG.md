@@ -1,3 +1,23 @@
+## Release 8.0.47  -- _December 01, 2026_ 
+**Changes**
+
+>**Aggiornamento dell'xsd versione 1.8.1 dell'opi per la validazione del fusso**
+>
+>[365112f1549847f](https://github.com/istitutosuperioredisanita/sigla-main/commit/365112f1549847f) tomada_valentina *December 01, 2026*
+
+>**Delete docs/inventario.rst**
+>
+>[ca2a62319b23e55](https://github.com/istitutosuperioredisanita/sigla-main/commit/ca2a62319b23e55) patriziavillani *December 01, 2026*
+
+>**Update inventario.rst**
+>
+>[85ceb6c5fa3504d](https://github.com/istitutosuperioredisanita/sigla-main/commit/85ceb6c5fa3504d) patriziavillani *December 01, 2026*
+
+>**Bumped version to 8.0.46**
+>
+>[1e1da66456a5bee](https://github.com/istitutosuperioredisanita/sigla-main/commit/1e1da66456a5bee) dirgensa *December 01, 2026*
+
+
 ## Release 8.0.46  -- _December 01, 2026_ 
 **Changes**
 
