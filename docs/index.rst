@@ -50,6 +50,8 @@ Organizzato in questo modo il sistema prevede gestisce e controlla l’aspetto a
    documenti_contabili/index
    documenti_amministrativi/index
    contabilita_economica
+   ordini
+   magazzino
    dashboard/index
    api_rest
 
