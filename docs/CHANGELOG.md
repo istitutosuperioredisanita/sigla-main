@@ -1,3 +1,15 @@
+## Release 8.0.48  -- _December 02, 2026_ 
+**Changes**
+
+>**Aggiornato il valore della verifica del beneficiario a SI_CLOSE_MATCH**
+>
+>[840e78586c8f134](https://github.com/istitutosuperioredisanita/sigla-main/commit/840e78586c8f134) csalvio *December 02, 2026*
+
+>**Bumped version to 8.0.47**
+>
+>[ac36f28408dd183](https://github.com/istitutosuperioredisanita/sigla-main/commit/ac36f28408dd183) dirgensa *December 01, 2026*
+
+
 ## Release 8.0.47  -- _December 01, 2026_ 
 **Changes**
 
