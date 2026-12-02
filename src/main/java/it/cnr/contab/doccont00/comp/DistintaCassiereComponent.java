@@ -5344,7 +5344,7 @@ public class DistintaCassiereComponent extends
             SepaCreditTransfer sepa = objectFactory.createSepaCreditTransfer();
             CtServizioVoP servizioVoP = new CtServizioVoP();
             servizioVoP.setVerificaBeneficiario(
-                    StVerificaBeneficiario.SI
+                    StVerificaBeneficiario.SI_CLOSE_MATCH
             );
             sepa.setServizioVoP(servizioVoP);
 
