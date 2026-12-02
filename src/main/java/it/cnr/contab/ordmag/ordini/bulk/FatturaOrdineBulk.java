@@ -46,6 +46,7 @@ public class FatturaOrdineBulk extends FatturaOrdineBase {
 	public final static Dictionary OPERAZIONE_IMPEGNO_NOTA_CREDITO;
 	public final static String OPERAZIONE_IMPEGNO_NC_USA_ORDINE = "O";
 	public final static String OPERAZIONE_IMPEGNO_NC_USA_DIVERSO = "D";
+	public final static BigDecimal SCOSTAMENTO = new BigDecimal("0.03");
 	private String operazioneImpegnoNotaCredito;
 	static{
 		OPERAZIONE_IMPEGNO_NOTA_CREDITO = new it.cnr.jada.util.OrderedHashtable();
@@ -455,6 +456,14 @@ public class FatturaOrdineBulk extends FatturaOrdineBase {
 		return getImImponibile();
 	}
 	public BigDecimal getIvaPerRigaFattura() {
+		if (Optional.ofNullable(this.getVoceIva()).map(Voce_ivaBulk::getCd_voce_iva).isPresent()) {
+			if (this.getVoceIva().getFl_autofattura())
+				return BigDecimal.ZERO;
+		} else if (Optional.ofNullable(this.getFatturaPassivaRiga().getVoce_iva()).map(Voce_ivaBulk::getCd_voce_iva).isPresent()) {
+			if (this.getFatturaPassivaRiga().getVoce_iva().getFl_autofattura())
+				return BigDecimal.ZERO;
+		}
+
 		if (getImIvaRettificata() != null){
 			return getImIvaRettificata();
 		}

@@ -35,7 +35,7 @@
         <perlapa.version>1.0.16</perlapa.version>
         <maven.javadoc.skip>true</maven.javadoc.skip>
         <sonar.skip>true</sonar.skip>
-        <siopeplus.version>2.0.5</siopeplus.version>
+        <siopeplus.version>2.1.0</siopeplus.version>
         <version.sdi.fatturapa>1.0.2</version.sdi.fatturapa>
         <version.sigla-ws.client>1.0.2</version.sigla-ws.client>
         <spring.version>7.0.2</spring.version>
@@ -144,6 +144,8 @@
                 <configuration>
                     <includes>
                         <include>*Test.java</include>
+                        <!-- catena ordini: eseguita nello stesso container, ordinata con @Order -->
+                        <include>**/CRUDOrdineAcqBP0*.java</include>
                     </includes>
                     <excludes>${test.exclude.package}</excludes>
                     <skipITs>false</skipITs>

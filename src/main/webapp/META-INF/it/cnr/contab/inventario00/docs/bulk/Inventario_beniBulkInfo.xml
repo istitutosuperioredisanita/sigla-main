@@ -872,7 +872,8 @@
 	<findFieldProperty
 		name="cd_assegnatario" />
 	<findFieldProperty
-		name="cd_uo_assegnatario" />
+		name="cd_uo_assegnatario"
+		property="cd_uo_assegnatario" />
 	<findFieldProperty
 		name="collocazione" />
 	<findFieldProperty
