@@ -856,7 +856,7 @@ public class CRUDOrdineAcqBP006 extends ActionDeployments {
         Assertions.assertEquals("150", getTableColumnElement("mainTable",0,9).getText());
 
         Assertions.assertEquals("C20", getTableColumnElement("mainTable",1,3).getText());
-        Assertions.assertEquals("1", getTableColumnElement("mainTable",1,8).getText());
+        Assertions.assertEquals("3", getTableColumnElement("mainTable",1,8).getText());
         Assertions.assertEquals("10", getTableColumnElement("mainTable",1,9).getText());
 
         assertTableRowAbsent("mainTable",2);

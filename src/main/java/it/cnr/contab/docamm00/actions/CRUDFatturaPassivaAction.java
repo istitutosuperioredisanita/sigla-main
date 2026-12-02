@@ -2857,6 +2857,7 @@ public class CRUDFatturaPassivaAction extends EconomicaAction {
 
     public Forward doRiportaSelezioneBeneColl(ActionContext context) throws RemoteException {
         HookForward caller = (HookForward)context.getCaller();
+        context.removeHookForward("annulla_seleziona");
         V_ass_inv_bene_fatturaBulk assInvBeneFatturaBulk = (V_ass_inv_bene_fatturaBulk)caller.getParameter("focusedElement");
         return doRiportaSelezioneBeneColl(context, assInvBeneFatturaBulk);
     }

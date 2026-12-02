@@ -16,19 +16,14 @@
  */
 
 package it.cnr.contab.inventario00.ejb;
+import it.cnr.contab.ordmag.ordini.bulk.OrdineAcqConsegnaBulk;
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.Stateless;
-import jakarta.ejb.TransactionAttribute;
-import jakarta.ejb.TransactionAttributeType;
-
 import it.cnr.contab.doccont00.core.bulk.Obbligazione_scadenzarioBulk;
 import it.cnr.contab.inventario00.comp.Inventario_beniComponent;
-import it.cnr.contab.inventario00.docs.bulk.Ammortamento_bene_invBulk;
 import it.cnr.contab.inventario00.docs.bulk.Inventario_beniBulk;
 import it.cnr.contab.inventario01.bulk.Buono_carico_scarico_dettBulk;
 import it.cnr.jada.UserContext;
-import it.cnr.jada.comp.ComponentException;
-import it.cnr.jada.persistency.PersistencyException;
 
 import java.rmi.RemoteException;
 import java.util.HashMap;
@@ -254,8 +249,22 @@ public Boolean isContab(it.cnr.jada.UserContext param0,it.cnr.contab.inventario0
 			throw uncaughtError(param0,componentObj,e);
 		}
 	}
-
-
-
-
+	public it.cnr.jada.util.RemoteIterator selectBeniFor(it.cnr.jada.UserContext param0, OrdineAcqConsegnaBulk param1) throws it.cnr.jada.comp.ComponentException,jakarta.ejb.EJBException {
+		pre_component_invocation(param0,componentObj);
+		try {
+			it.cnr.jada.util.RemoteIterator result = ((Inventario_beniComponent)componentObj).selectBeniFor(param0,param1);
+			component_invocation_succes(param0,componentObj);
+			return result;
+		} catch(it.cnr.jada.comp.NoRollbackException e) {
+			component_invocation_succes(param0,componentObj);
+			throw e;
+		} catch(it.cnr.jada.comp.ComponentException e) {
+			component_invocation_failure(param0,componentObj);
+			throw e;
+		} catch(RuntimeException e) {
+			throw uncaughtRuntimeException(param0,componentObj,e);
+		} catch(Error e) {
+			throw uncaughtError(param0,componentObj,e);
+		}
+	}
 }

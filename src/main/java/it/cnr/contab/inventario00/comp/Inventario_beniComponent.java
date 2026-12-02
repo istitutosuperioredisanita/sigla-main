@@ -30,6 +30,9 @@ import it.cnr.contab.inventario00.docs.bulk.*;
 import it.cnr.contab.inventario00.tabrif.bulk.*;
 import it.cnr.contab.inventario01.bulk.Buono_carico_scarico_dettBulk;
 import it.cnr.contab.inventario01.bulk.Buono_carico_scarico_dettHome;
+import it.cnr.contab.ordmag.ordini.bulk.EvasioneOrdineRigaBulk;
+import it.cnr.contab.ordmag.ordini.bulk.EvasioneOrdineRigaHome;
+import it.cnr.contab.ordmag.ordini.bulk.OrdineAcqConsegnaBulk;
 import it.cnr.contab.utenze00.bp.CNRUserContext;
 import it.cnr.contab.util.Utility;
 import it.cnr.jada.UserContext;
@@ -1699,5 +1702,19 @@ private void validaUtilizzatori (UserContext aUC,Inventario_beniBulk bene)
 		}*/
 	}
 
+	public RemoteIterator selectBeniFor(UserContext userContext, OrdineAcqConsegnaBulk ordineAcqConsegnaBulk) throws ComponentException {
+		try {
+			SQLBuilder evasioneBuilder = ((EvasioneOrdineRigaHome)getHome(userContext, EvasioneOrdineRigaBulk.class)).selectEvasioniByConsegna(ordineAcqConsegnaBulk);
+			evasioneBuilder.resetColumns();
+			evasioneBuilder.addColumn("id_movimenti_mag");
 
+			SQLBuilder sql = getHome(userContext, Inventario_beniBulk.class).createSQLBuilder();
+			sql.addTableToHeader("TRANSITO_BENI_ORDINI");
+			sql.addSQLJoin("INVENTARIO_BENI.ID_TRANSITO_BENI_ORDINI", "TRANSITO_BENI_ORDINI.ID");
+			sql.addSQLINClause(FindClause.AND,"TRANSITO_BENI_ORDINI.ID_MOVIMENTI_MAG", evasioneBuilder);
+			return iterator(userContext,sql,Inventario_beniBulk.class,null);
+		} catch(PersistencyException t){
+			throw handleException(ordineAcqConsegnaBulk, t);
+		}
+	}
 }

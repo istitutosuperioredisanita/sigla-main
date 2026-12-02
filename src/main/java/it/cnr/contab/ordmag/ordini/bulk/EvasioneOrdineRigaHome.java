@@ -38,7 +38,7 @@ public class EvasioneOrdineRigaHome extends BulkHome {
 		super(EvasioneOrdineRigaBulk.class, conn, persistentCache);
 	}
 
-	private List<EvasioneOrdineRigaBulk> findEvasioniByConsegna(OrdineAcqConsegnaBulk consegna) throws PersistencyException {
+	public SQLBuilder selectEvasioniByConsegna(OrdineAcqConsegnaBulk consegna) throws PersistencyException {
 		SQLBuilder sqlBuilder = createSQLBuilder();
 		sqlBuilder.addSQLClause(FindClause.AND, "EVASIONE_ORDINE_RIGA.CD_CDS_ORDINE", SQLBuilder.EQUALS, consegna.getCdCds());
 		sqlBuilder.addSQLClause(FindClause.AND, "EVASIONE_ORDINE_RIGA.CD_UNITA_OPERATIVA", SQLBuilder.EQUALS, consegna.getCdUnitaOperativa());
@@ -48,7 +48,11 @@ public class EvasioneOrdineRigaHome extends BulkHome {
 		sqlBuilder.addSQLClause(FindClause.AND, "EVASIONE_ORDINE_RIGA.RIGA_ORDINE", SQLBuilder.EQUALS, consegna.getRiga());
 		sqlBuilder.addSQLClause(FindClause.AND, "EVASIONE_ORDINE_RIGA.CONSEGNA", SQLBuilder.EQUALS, consegna.getConsegna());
 		sqlBuilder.addSQLClause(FindClause.AND, "EVASIONE_ORDINE_RIGA.STATO", SQLBuilder.EQUALS, OrdineAcqConsegnaBulk.STATO_INSERITA);
-		return fetchAll(sqlBuilder);
+		return sqlBuilder;
+	}
+
+	private List<EvasioneOrdineRigaBulk> findEvasioniByConsegna(OrdineAcqConsegnaBulk consegna) throws PersistencyException {
+		return fetchAll(this.selectEvasioniByConsegna(consegna));
 	}
 
     public EvasioneOrdineRigaBulk findByConsegna(OrdineAcqConsegnaBulk consegna) throws PersistencyException {
