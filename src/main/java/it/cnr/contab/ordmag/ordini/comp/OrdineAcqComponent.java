@@ -868,6 +868,12 @@ public class OrdineAcqComponent
 
             sql.addSQLExistsClause(FindClause.AND, sqlExists);
         }
+
+        Unita_organizzativaBulk uoScrivania = (Unita_organizzativaBulk)getHome(userContext, Unita_organizzativaBulk.class).
+                findByPrimaryKey(new Unita_organizzativaBulk(CNRUserContext.getCd_unita_organizzativa(userContext)));
+        if (!uoScrivania.isUoEnte() || !utente.isSupervisore())
+            sql.addSQLClause(FindClause.AND, "ORDINE_ACQ.CD_CDS", SQLBuilder.EQUALS, uoScrivania.getCd_cds());
+
         sql.addSQLClause(FindClause.AND, "ORDINE_ACQ.STATO", SQLBuilder.NOT_EQUALS, OrdineAcqBulk.STATO_ANNULLATO);
         sql.addOrderBy("cd_cds");
         sql.addOrderBy("cd_unita_operativa");
