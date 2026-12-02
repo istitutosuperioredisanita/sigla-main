@@ -1,3 +1,35 @@
+## Release 8.0.49  -- _December 02, 2026_ 
+**Changes**
+
+>**RIPORTA PROGETTO - inserite, nelle JSP, info di guida per l'estrazione e per il caricamento**
+>
+>[49d5c9909509c8a](https://github.com/istitutosuperioredisanita/sigla-main/commit/49d5c9909509c8a) tomada_valentina *December 02, 2026*
+
+>**RIPORTA PROGETTO - inserite, nelle JSP, info di guida per l'estrazione e per il caricamento**
+>
+>[82abce753d015de](https://github.com/istitutosuperioredisanita/sigla-main/commit/82abce753d015de) tomada_valentina *December 02, 2026*
+
+>**RIPORTA PROGETTO - estrazione progetti dell'anno,area progettuale AREA008/AREA009,per funzione di "Riporta Progetto"**
+>
+>[3a0f83fe8ca5257](https://github.com/istitutosuperioredisanita/sigla-main/commit/3a0f83fe8ca5257) tomada_valentina *December 02, 2026*
+
+>**ANAGRAFICA PROGETTO - Abilitazione della scheda Anagrafiche se accesso da Amministra**
+>
+>[d012bb559d94de1](https://github.com/istitutosuperioredisanita/sigla-main/commit/d012bb559d94de1) tomada_valentina *December 02, 2026*
+
+>**ANAGRAFICA PROGETTO - introdotti controlli sulle date inizio e fine rapporto del dipendente; questo deve essere attivo alla data inizio progetto e nel range di date indicate nell'anagrafica progetto.**
+>
+>[938cfb44515eec3](https://github.com/istitutosuperioredisanita/sigla-main/commit/938cfb44515eec3) tomada_valentina *December 02, 2026*
+
+>**ANAGRAFICHE PROGETTO -fix su controllo data inizio dell'anagrafica con data inizio progetto (controllo su oggetto ProgettoOtherField)**
+>
+>[228a345df5ddf42](https://github.com/istitutosuperioredisanita/sigla-main/commit/228a345df5ddf42) tomada_valentina *December 02, 2026*
+
+>**Bumped version to 8.0.48**
+>
+>[7f28592e8cc7510](https://github.com/istitutosuperioredisanita/sigla-main/commit/7f28592e8cc7510) dirgensa *December 02, 2026*
+
+
 ## Release 8.0.48  -- _December 02, 2026_ 
 **Changes**
 
