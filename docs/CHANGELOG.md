@@ -1,3 +1,15 @@
+## Release 8.0.50  -- _December 03, 2026_ 
+**Changes**
+
+>**configurato a No la verifica del beneficiario**
+>
+>[f662ac1722fc125](https://github.com/istitutosuperioredisanita/sigla-main/commit/f662ac1722fc125) tomada_valentina *December 03, 2026*
+
+>**Bumped version to 8.0.49**
+>
+>[20d6a3070e45757](https://github.com/istitutosuperioredisanita/sigla-main/commit/20d6a3070e45757) dirgensa *December 02, 2026*
+
+
 ## Release 8.0.49  -- _December 02, 2026_ 
 **Changes**
 
