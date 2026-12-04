@@ -1,3 +1,15 @@
+## Release 8.0.51  -- _December 04, 2026_ 
+**Changes**
+
+>**ANAGRAFICA PROGETTO - Fix sul controllo date. Eliminato controllo sull'inizio del progetto e impostato controllo sul range massimo dei rapporti del dipendente**
+>
+>[708b8d961952cb6](https://github.com/istitutosuperioredisanita/sigla-main/commit/708b8d961952cb6) tomada_valentina *December 04, 2026*
+
+>**Bumped version to 8.0.50**
+>
+>[eef53219f66bc57](https://github.com/istitutosuperioredisanita/sigla-main/commit/eef53219f66bc57) dirgensa *December 03, 2026*
+
+
 ## Release 8.0.50  -- _December 03, 2026_ 
 **Changes**
 
