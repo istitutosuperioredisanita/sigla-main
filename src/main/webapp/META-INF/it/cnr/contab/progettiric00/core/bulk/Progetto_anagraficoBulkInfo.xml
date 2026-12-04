@@ -2,6 +2,12 @@
 <bulkInfo>
 
 	<fieldProperty
+			name="idPrgAnagrafico"
+			property="idPrgAnagrafico"
+			inputType="TEXT"
+			label="idPrgAnagrafico" />
+
+	<fieldProperty
 			name="findAnagrafico"
 			property="anagrafico"
 			inputType="SEARCHTOOL"
@@ -65,6 +71,48 @@
 		inputType="CHECKBOX"
 		command="doOnChangeFlTempoInd"
 	/>
+	<fieldProperty
+			name="nome"
+			property="nome"
+			inputSize="30"
+			enabledOnSearch="true"
+			inputType="TEXT"
+			label="Nome" />
+	<fieldProperty
+			name="cognome"
+			property="cognome"
+			inputSize="30"
+			enabledOnSearch="true"
+			inputType="TEXT"
+			label="Cognome" />
+	<fieldProperty
+			name="esercizio"
+			property="progetto.esercizio"
+			inputSize="30"
+			enabledOnSearch="true"
+			inputType="TEXT"
+			label="Esercizio" />
+	<fieldProperty
+			name="cd_progetto"
+			property="progetto.cd_progetto"
+			inputSize="30"
+			enabledOnSearch="true"
+			inputType="TEXT"
+			label="Progetto" />
+	<fieldProperty
+			name="pg_progetto"
+			property="progetto.pg_progetto"
+			inputSize="30"
+			enabledOnSearch="true"
+			inputType="TEXT"
+			label="Progetto" />
+	<fieldProperty
+			name="tipo_fase"
+			property="progetto.tipo_fase"
+			inputSize="30"
+			enabledOnSearch="true"
+			inputType="TEXT"
+			label="Progetto" />
 
 
 	<form name="readonly">
@@ -110,6 +158,44 @@
 
 
 	</form>
+	<formFieldProperty
+			name="idPrgAnagrafico" />
+	<formFieldProperty
+			name="esercizio" />
+	<formFieldProperty
+			name="cd_progetto" />
+	<formFieldProperty
+			name="nome" />
+	<formFieldProperty
+			name="cognome" />
+	<formFieldProperty
+			name="dataInizio" />
+	<formFieldProperty
+			name="dataFine" />
+	<formFieldProperty
+			name="importo" />
+	<formFieldProperty
+			name="fl_tempo_ind" />
+
+	<freeSearchSet
+			name="stampa_anag_prog">
+		<findFieldProperty
+				name="esercizio" />
+		<findFieldProperty
+				name="cd_anag" />
+		<findFieldProperty
+				name="cognome" />
+		<findFieldProperty
+				name="pg_progetto" />
+		<findFieldProperty
+				name="cd_progetto" />
+		<findFieldProperty
+				name="dataInizio" />
+		<findFieldProperty
+				name="dataFine" />
+		<findFieldProperty
+				name="fl_tempo_ind" />
+	</freeSearchSet>
 
 
 	<columnFieldProperty
@@ -157,5 +243,25 @@
 				name="fl_tempo_ind"/>
 
 
+	</columnSet>
+
+	<columnSet
+			name="stampa_anag_prog">
+		<columnFieldProperty
+				name="esercizio" />
+		<columnFieldProperty
+				name="cd_progetto" />
+		<columnFieldProperty
+				name="nome" />
+		<columnFieldProperty
+				name="cognome" />
+		<columnFieldProperty
+				name="dataInizio" />
+		<columnFieldProperty
+				name="dataFine" />
+		<columnFieldProperty
+				name="importo" />
+		<columnFieldProperty
+				name="fl_tempo_ind" />
 	</columnSet>
 </bulkInfo>

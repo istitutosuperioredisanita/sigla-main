@@ -28,6 +28,8 @@ import it.cnr.contab.progettiric00.dto.RiportaProgettoDto;
 import it.cnr.jada.UserContext;
 import it.cnr.jada.comp.ComponentException;
 import it.cnr.jada.persistency.PersistencyException;
+import it.cnr.jada.persistency.sql.CompoundFindClause;
+import it.cnr.jada.util.RemoteIterator;
 import it.cnr.jada.util.ejb.*;
 
 public class TransactionalProgettoRicercaComponentSession extends it.cnr.jada.ejb.TransactionalCRUDComponentSession implements ProgettoRicercaComponentSession {
@@ -608,6 +610,24 @@ public it.cnr.jada.bulk.OggettoBulk modificaConBulk(it.cnr.jada.UserContext para
 		try {
 			invoke("riportaInNuovoProgetto",new Object[] {
 					userContext,progettiDaRiportare,nuovoEsercizio});
+		} catch(java.rmi.RemoteException e) {
+			throw e;
+		} catch(java.lang.reflect.InvocationTargetException e) {
+			try {
+				throw e.getTargetException();
+			} catch(it.cnr.jada.comp.ComponentException ex) {
+				throw ex;
+			} catch(Throwable ex) {
+				throw new java.rmi.RemoteException("Uncaugth exception",ex);
+			}
+		}
+	}
+
+	@Override
+	public RemoteIterator findAnagraficheProgetti(UserContext userContext, CompoundFindClause clause) throws ComponentException, PersistencyException, RemoteException {
+		try {
+			return (RemoteIterator) invoke("findAnagraficheProgetti",new Object[] {
+					userContext,clause});
 		} catch(java.rmi.RemoteException e) {
 			throw e;
 		} catch(java.lang.reflect.InvocationTargetException e) {

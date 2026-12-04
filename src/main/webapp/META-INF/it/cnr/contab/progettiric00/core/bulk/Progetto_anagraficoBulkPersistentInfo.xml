@@ -10,4 +10,23 @@
 	</defaultColumnMap>
 	<persistentProperty
 		name="anagrafico" />
+
+	<columnMap
+			name="STAMPA_PROGETTO_ANAGRAFICO"
+			tableName="PROGETTO"
+			extends="PROGETTO_ANAGRAFICO" >
+		<columnMapping
+				columnName="ESERCIZIO"
+				propertyName="progetto.esercizio"/>
+		<columnMapping
+				columnName="PG_PROGETTO"
+				propertyName="progetto.pg_progetto"/>
+		<columnMapping
+				columnName="TIPO_FASE"
+				propertyName="progetto.tipo_fase"/>
+
+
+	</columnMap>
+	<persistentProperty
+			name="progetto"/>
 </SQLPersistentInfo>

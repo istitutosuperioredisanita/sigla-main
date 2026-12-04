@@ -2799,4 +2799,10 @@ public SQLBuilder selectModuloForPrintByClause (UserContext userContext,Stampa_e
 		boolean controlloValidita=false;
 		return sess.findAnagraficoDipendenteByClause(userContext,anag_find,clause,false);
 	}
+
+	public RemoteIterator findAnagraficheProgetti(UserContext userContext,CompoundFindClause clause) throws ComponentException, PersistencyException {
+		Progetto_anagraficoHome progettoAnagHome = (Progetto_anagraficoHome) getHome(userContext,Progetto_anagraficoBulk.class);
+		return iterator(userContext, progettoAnagHome.findAnagraficheProgetti(userContext,clause), Progetto_anagraficoBulk.class, "default");
+
+	}
 }
