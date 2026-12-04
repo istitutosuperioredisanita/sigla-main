@@ -71,6 +71,7 @@ import it.cnr.jada.util.RemoteIterator;
 import java.math.BigDecimal;
 import java.rmi.RemoteException;
 import java.sql.SQLException;
+import java.sql.Time;
 import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.util.*;
@@ -2709,26 +2710,30 @@ public SQLBuilder selectModuloForPrintByClause (UserContext userContext,Stampa_e
 	}
 	private void controllaSedipendenteConRapportoValidoPerProgetto(UserContext uc,Progetto_anagraficoBulk progetto_anagraficoBulk,Progetto_other_fieldBulk progetto) throws ComponentException, IntrospectionException, PersistencyException {
 
-		boolean dipendenteValido = false;
-		boolean anagProgValida = false;
+		Timestamp dataMinInizioRapp =null;
+		Timestamp dataMaxFineRapp=null;
 
 		AnagraficoHome anagraficoHome = (AnagraficoHome)getHome(uc,AnagraficoBulk.class);
 		for (Iterator di = new BulkList(anagraficoHome.findRapporti(progetto_anagraficoBulk.getAnagrafico())).iterator(); di.hasNext(); ) {
 			RapportoBulk rap_dip = (RapportoBulk) di.next();
-			// se dipendente ha, tra i rapporti, almeno uno valido all'inizio del progetto
-			if (rap_dip.getDt_ini_validita().compareTo(progetto.getDtInizio()) <= 0) {
-				dipendenteValido = true;
-			}
-			// se dipendente ha, tra i rapporti, almeno uno valido nella durata impostata sull'anagrafica del progetto
-			if (rap_dip.getDt_ini_validita().compareTo(progetto_anagraficoBulk.getDataInizio()) <= 0 && rap_dip.getDt_fin_validita().compareTo(progetto_anagraficoBulk.getDataFine()) >= 0) {
-				anagProgValida = true;
-			}
-		}
 
-		if(!dipendenteValido){
-			throw new ApplicationException("Attenzione, l'anagrafica: "+progetto_anagraficoBulk.getAnagrafico().getNome()+" "+progetto_anagraficoBulk.getAnagrafico().getCognome()+" non ha rapporti validi per la durata del progetto");
+			// prelevo, dai rapporti del dipendente, la data inizio più piccola
+			if(dataMinInizioRapp == null){
+				dataMinInizioRapp = rap_dip.getDt_ini_validita();
+			}else if(rap_dip.getDt_ini_validita().compareTo(dataMinInizioRapp)<0){
+				dataMinInizioRapp = rap_dip.getDt_ini_validita();
+			}
+			// prelevo, dai rapporti del dipendente, la data fine più grande
+			if(dataMaxFineRapp == null){
+				dataMaxFineRapp = rap_dip.getDt_fin_validita();
+			}else if(rap_dip.getDt_fin_validita().compareTo(dataMaxFineRapp)>0){
+				dataMaxFineRapp = rap_dip.getDt_fin_validita();
+			}
+
 		}
-		if(!anagProgValida){
+		// Se il dipendente non ha rapporti validi per il range di date selezionate
+		if(!(dataMinInizioRapp.compareTo(progetto_anagraficoBulk.getDataInizio()) <= 0 && dataMaxFineRapp.compareTo(progetto_anagraficoBulk.getDataFine()) >= 0))
+		{
 			throw new ApplicationException("Attenzione, l'anagrafica: "+progetto_anagraficoBulk.getAnagrafico().getNome()+" "+progetto_anagraficoBulk.getAnagrafico().getCognome()+" non ha rapporti validi nelle date selezionate");
 		}
 
