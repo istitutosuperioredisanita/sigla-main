@@ -61,6 +61,7 @@ import java.rmi.RemoteException;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @XmlRootElement(name = "fileSdIBase_Type")
 public class DocAmmFatturazioneElettronicaComponent extends CRUDComponent{
@@ -386,6 +387,45 @@ public class DocAmmFatturazioneElettronicaComponent extends CRUDComponent{
 			return altriDatiGestionaliType;
 		}
 		return null;
+	}
+	private DatiDocumentiCorrelatiType createDatiDocumentiCorrelatiType(UserContext userContext,ContrattoBulk contratto,ObjectFactory factory,Fattura_attivaBulk fattura,DatiTrasmissioneType datiTrasmissione ,List<Integer> listaTutteLinee) throws DatatypeConfigurationException {
+		DatiDocumentiCorrelatiType datiOrdineAcquisto = factory.createDatiDocumentiCorrelatiType();
+		datiOrdineAcquisto.getRiferimentoNumeroLinea().addAll(listaTutteLinee);
+		datiOrdineAcquisto.setData(convertDateToXmlGregorian(fattura.getDt_ordine()));
+		datiOrdineAcquisto.setIdDocumento(substring(fattura.getRiferimento_ordine(), 20));
+		String soggettoOrdine = null;
+		if (!fattura.getFl_ordine_elettronico()) {
+			soggettoOrdine = "#NO#";
+		} else {
+			if (fattura.getCodiceUnivocoUfficioIpa() != null) {
+				String cuu = null;
+				if (fattura.getCodiceUnivocoUfficioOrdine() != null) {
+					cuu = fattura.getCodiceUnivocoUfficioOrdine();
+				} else {
+					cuu = fattura.getCodiceUnivocoUfficioIpa();
+				}
+				soggettoOrdine = "#" + cuu + "#";
+			} else {
+				if (fattura.getPartita_iva() != null) {
+					soggettoOrdine = "#9906:";
+				} else {
+					soggettoOrdine = "#9907:";
+				}
+				if (fattura.getCodiceDestinatarioFatt() != null) {
+					soggettoOrdine += fattura.getCodiceDestinatarioFatt();
+				} else if (fattura.getPecFatturaElettronica() != null) {
+					soggettoOrdine += fattura.getPecFatturaElettronica();
+				} else {
+					soggettoOrdine += datiTrasmissione.getCodiceDestinatario();
+				}
+				soggettoOrdine += "#";
+			}
+		}
+		if ( contratto!=null){
+			impostaDatiCigCup(contratto, datiOrdineAcquisto);
+		}
+		datiOrdineAcquisto.setCodiceCommessaConvenzione(soggettoOrdine);
+		return datiOrdineAcquisto;
 	}
 
 	public FatturaElettronicaType preparaFattura(UserContext userContext, IDocumentoAmministrativoElettronicoBulk docammElettronico)throws ComponentException {
@@ -752,40 +792,26 @@ public class DocAmmFatturazioneElettronicaComponent extends CRUDComponent{
 						impostaDatiDocumentiCollegati(factory, datiGenerali, mappaDocumentiCollegati, dettagliNoteSenzaContratto);
 
 						if (!fattura.isFatturaEstera() && fattura.getRiferimento_ordine() != null && fattura.getDt_ordine() != null) {
-							DatiDocumentiCorrelatiType datiOrdineAcquisto = factory.createDatiDocumentiCorrelatiType();
-							datiOrdineAcquisto.getRiferimentoNumeroLinea().addAll(listaTutteLinee);
-							datiOrdineAcquisto.setData(convertDateToXmlGregorian(fattura.getDt_ordine()));
-							datiOrdineAcquisto.setIdDocumento(substring(fattura.getRiferimento_ordine(), 20));
-							String soggettoOrdine = null;
-							if (!fattura.getFl_ordine_elettronico()) {
-								soggettoOrdine = "#NO#";
-							} else {
-								if (fattura.getCodiceUnivocoUfficioIpa() != null) {
-									String cuu = null;
-									if (fattura.getCodiceUnivocoUfficioOrdine() != null) {
-										cuu = fattura.getCodiceUnivocoUfficioOrdine();
-									} else {
-										cuu = fattura.getCodiceUnivocoUfficioIpa();
-									}
-									soggettoOrdine = "#" + cuu + "#";
-								} else {
-									if (fattura.getPartita_iva() != null) {
-										soggettoOrdine = "#9906:";
-									} else {
-										soggettoOrdine = "#9907:";
-									}
-									if (fattura.getCodiceDestinatarioFatt() != null) {
-										soggettoOrdine += fattura.getCodiceDestinatarioFatt();
-									} else if (fattura.getPecFatturaElettronica() != null) {
-										soggettoOrdine += fattura.getPecFatturaElettronica();
-									} else {
-										soggettoOrdine += datiTrasmissione.getCodiceDestinatario();
-									}
-									soggettoOrdine += "#";
-								}
+							Set<Integer> lineeConContratto = mappaContratti.values()
+									.stream()
+									.flatMap(List::stream)
+									.collect(Collectors.toSet());
+
+							List<Integer> lineeSenzaContratto = listaTutteLinee.stream()
+									.filter(linea -> !lineeConContratto.contains(linea))
+									.toList();
+
+							for (Map.Entry<ContrattoBulk, List<Integer>> entry : mappaContratti.entrySet()) {
+								ContrattoBulk contratto = entry.getKey();
+								List<Integer> lineeContratto = entry.getValue();
+								datiGenerali.getDatiOrdineAcquisto().add(createDatiDocumentiCorrelatiType(userContext,contratto,factory,fattura,datiTrasmissione, lineeContratto));
 							}
-							datiOrdineAcquisto.setCodiceCommessaConvenzione(soggettoOrdine);
-							datiGenerali.getDatiOrdineAcquisto().add(datiOrdineAcquisto);
+
+
+							if (!lineeSenzaContratto.isEmpty()) {
+								datiGenerali.getDatiOrdineAcquisto().add(createDatiDocumentiCorrelatiType(userContext,null,factory,fattura,datiTrasmissione, lineeSenzaContratto));
+							}
+
 						}
 
 
