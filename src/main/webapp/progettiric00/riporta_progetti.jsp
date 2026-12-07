@@ -18,7 +18,9 @@
   bp.openFormWindow(pageContext); // AllegatiCRUDBP imposta enctype multipart
 %>
 
+<div class="alert alert-info w-100 mt-3 text-center">Il file Excel deve essere composto dalle seguenti colonne : ESERCIZIO_ESTRAZIONE, CD_PROGETTO, PG_PROGETTO,NUOVO CODICE PROGETTO</div>
 <!-- Form dettaglio: campo file + metadati allegato -->
+
 <div class="Group card mt-3">
   <table>
     <% bp.getCrudArchivioAllegati().writeForm(out, bp.getAllegatiFormName()); %>
@@ -26,5 +28,7 @@
 </div>
 
 <% bp.closeFormWindow(pageContext); %>
+
+
 </body>
 </html>

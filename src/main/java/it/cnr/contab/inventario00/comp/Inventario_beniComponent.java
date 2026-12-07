@@ -30,6 +30,9 @@ import it.cnr.contab.inventario00.docs.bulk.*;
 import it.cnr.contab.inventario00.tabrif.bulk.*;
 import it.cnr.contab.inventario01.bulk.Buono_carico_scarico_dettBulk;
 import it.cnr.contab.inventario01.bulk.Buono_carico_scarico_dettHome;
+import it.cnr.contab.ordmag.ordini.bulk.EvasioneOrdineRigaBulk;
+import it.cnr.contab.ordmag.ordini.bulk.EvasioneOrdineRigaHome;
+import it.cnr.contab.ordmag.ordini.bulk.OrdineAcqConsegnaBulk;
 import it.cnr.contab.utenze00.bp.CNRUserContext;
 import it.cnr.contab.util.Utility;
 import it.cnr.jada.UserContext;
@@ -124,12 +127,14 @@ public Id_inventarioBulk caricaInventario(UserContext aUC)
 		it.cnr.jada.persistency.PersistencyException,
 		it.cnr.jada.persistency.IntrospectionException 
 {
-	
+	Unita_organizzativaBulk uo = (Unita_organizzativaBulk) getHome(aUC, Unita_organizzativaBulk.class).
+			findByPrimaryKey(new Unita_organizzativaBulk(CNRUserContext.getCd_unita_organizzativa(aUC)));
+
 	Id_inventarioHome inventarioHome = (Id_inventarioHome) getHome(aUC, Id_inventarioBulk.class);
 	Id_inventarioBulk inventario = inventarioHome.findInventarioFor(aUC,false);
 
 	// NON ESISTE UN INVENTARIO ASSOCIATO ALLA UO DI SCRIVANIA
-	if (inventario == null)
+	if (inventario == null && !uo.isUoEnte())
 		throw new it.cnr.jada.comp.ApplicationException("Attenzione: non esiste alcun inventario associato alla UO");
 		
 
@@ -776,7 +781,7 @@ public it.cnr.jada.bulk.OggettoBulk inizializzaBulkPerStampa(it.cnr.jada.UserCon
 			//controlla anche se è chiuso l'inventario
 			Id_inventarioHome inventarioHome = (Id_inventarioHome) getHome(userContext, Id_inventarioBulk.class);
 			Id_inventarioBulk inventario = inventarioHome.findInventarioFor(userContext,false);
-			if (!inventarioHome.isAperto(inventario,it.cnr.contab.utenze00.bp.CNRUserContext.getEsercizio(userContext)))
+			if (!inventarioHome.isAperto(userContext, inventario,it.cnr.contab.utenze00.bp.CNRUserContext.getEsercizio(userContext)))
 				return true;
 		} catch (PersistencyException | IntrospectionException e) {
 			throw handleException(e);
@@ -911,29 +916,16 @@ protected Query select(UserContext userContext,CompoundFindClause clauses,Oggett
 			.filter(Inventario_beniHome.class::isInstance)
 			.map(Inventario_beniHome.class::cast)
 			.orElseThrow(() -> new ComponentException("Cannot find Inventario_beniHome"));
-	
+
 	SQLBuilder sql = home.createSQLBuilder();
 	sql.addClause(clauses);
 
-	sql.addTableToHeader("TERZO");
-	sql.addTableToHeader("UBICAZIONE_BENE");
-	sql.addTableToHeader("ANAGRAFICO");
-	sql.addTableToHeader("UNITA_ORGANIZZATIVA","UNITA_ORGANIZZATIVA_ASS");
-
-	sql.addSQLJoin("INVENTARIO_BENI.CD_ASSEGNATARIO", "TERZO.CD_TERZO");
-	sql.addSQLJoin("INVENTARIO_BENI.CD_UBICAZIONE", "UBICAZIONE_BENE.CD_UBICAZIONE");
-	sql.addSQLJoin("INVENTARIO_BENI.CD_CDS", "UBICAZIONE_BENE.CD_CDS");
-	sql.addSQLJoin("INVENTARIO_BENI.CD_UNITA_ORGANIZZATIVA", "UBICAZIONE_BENE.CD_UNITA_ORGANIZZATIVA");
-
-	sql.addSQLJoin("TERZO.CD_ANAG", "ANAGRAFICO.CD_ANAG");
-	sql.addSQLJoin("ANAGRAFICO.CD_UNITA_ORGANIZZATIVA", "UNITA_ORGANIZZATIVA_ASS.CD_UNITA_ORGANIZZATIVA ");
-
-	sql.addSQLClause("AND", "PG_INVENTARIO", sql.EQUALS, inventario.getPg_inventario());
-	// Aggiunta clausola che visualizzi solo i beni che abbiano 
+	Optional.ofNullable(inventario)
+			.ifPresent(idInventarioBulk -> sql.addSQLClause("AND", "PG_INVENTARIO", SQLBuilder.EQUALS, idInventarioBulk.getPg_inventario()));
+	// Aggiunta clausola che visualizzi solo i beni che abbiano
 	//	ESERCIZIO_CARICO_BENE <= Esercizio di scrivania.
-	sql.addClause("AND", "esercizio_carico_bene", sql.LESS_EQUALS, it.cnr.contab.utenze00.bp.CNRUserContext.getEsercizio(userContext));
+	sql.addClause(FindClause.AND, "esercizio_carico_bene", SQLBuilder.LESS_EQUALS, it.cnr.contab.utenze00.bp.CNRUserContext.getEsercizio(userContext));
 
-	
 	return sql;
 	
 }
@@ -1710,5 +1702,19 @@ private void validaUtilizzatori (UserContext aUC,Inventario_beniBulk bene)
 		}*/
 	}
 
+	public RemoteIterator selectBeniFor(UserContext userContext, OrdineAcqConsegnaBulk ordineAcqConsegnaBulk) throws ComponentException {
+		try {
+			SQLBuilder evasioneBuilder = ((EvasioneOrdineRigaHome)getHome(userContext, EvasioneOrdineRigaBulk.class)).selectEvasioniByConsegna(ordineAcqConsegnaBulk);
+			evasioneBuilder.resetColumns();
+			evasioneBuilder.addColumn("id_movimenti_mag");
 
+			SQLBuilder sql = getHome(userContext, Inventario_beniBulk.class).createSQLBuilder();
+			sql.addTableToHeader("TRANSITO_BENI_ORDINI");
+			sql.addSQLJoin("INVENTARIO_BENI.ID_TRANSITO_BENI_ORDINI", "TRANSITO_BENI_ORDINI.ID");
+			sql.addSQLINClause(FindClause.AND,"TRANSITO_BENI_ORDINI.ID_MOVIMENTI_MAG", evasioneBuilder);
+			return iterator(userContext,sql,Inventario_beniBulk.class,null);
+		} catch(PersistencyException t){
+			throw handleException(ordineAcqConsegnaBulk, t);
+		}
+	}
 }

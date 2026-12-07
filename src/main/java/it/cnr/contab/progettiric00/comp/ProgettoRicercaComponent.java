@@ -71,7 +71,9 @@ import it.cnr.jada.util.RemoteIterator;
 import java.math.BigDecimal;
 import java.rmi.RemoteException;
 import java.sql.SQLException;
+import java.sql.Time;
 import java.sql.Timestamp;
+import java.time.LocalDate;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -826,6 +828,16 @@ public RemoteIterator getChildren(UserContext userContext, OggettoBulk bulk) thr
 		ProgettoBulk.class,
 		null);
 }
+	public RemoteIterator getProgettiDaRiportare(UserContext userContext, OggettoBulk bulk , CompoundFindClause compoundFindClause) throws ComponentException{
+
+		ProgettoBulk progetto = (ProgettoBulk)bulk;
+		ProgettoHome progettoHome = (ProgettoHome)getHome(userContext,ProgettoBulk.class,"V_PROGETTO_PADRE");
+		return iterator(
+				userContext,
+				progettoHome.selectProgettiDaRiportare(userContext,progetto,compoundFindClause),
+				ProgettoBulk.class,
+				null);
+	}
 /**
   *  Tutti i controlli superati.
   *    PreCondition:
@@ -2661,7 +2673,7 @@ public SQLBuilder selectModuloForPrintByClause (UserContext userContext,Stampa_e
 		validaRigheDettaglioAnagraficaProgetto(uc,bulk);
 
 	}
-	private void validaRigheDettaglioAnagraficaProgetto(UserContext uc, ProgettoBulk bulk) throws ComponentException {
+	private void validaRigheDettaglioAnagraficaProgetto(UserContext uc, ProgettoBulk bulk) throws ComponentException, IntrospectionException, PersistencyException {
 
 		if(isProgettoAnagraficaDuplicato(bulk)){
 			if(isAnagraficaDoppiaSenzaDataFine(bulk)) {
@@ -2680,7 +2692,7 @@ public SQLBuilder selectModuloForPrintByClause (UserContext userContext,Stampa_e
 				throw new ApplicationException("Impostare per l'Anagrafica la data inizio nel progetto");
 			}
 			else{
-				if(progetto_anagraficoBulk.getDataInizio().before(bulk.getDt_inizio())){
+				if(progetto_anagraficoBulk.getDataInizio().before(bulk.getOtherField().getDtInizio())){
 					throw new ApplicationException("Attezione la data inizio dell'Anagrafica risulta antecedente alla data di inizio Progetto");
 				}
 			}
@@ -2691,9 +2703,41 @@ public SQLBuilder selectModuloForPrintByClause (UserContext userContext,Stampa_e
 			if(!progetto_anagraficoBulk.isFl_tempo_ind() && progetto_anagraficoBulk.getImporto()==null){
 				throw new ApplicationException("Impostare l'importo se anagrafica non è a tempo indeterminato");
 			}
+			controllaSedipendenteConRapportoValidoPerProgetto( uc,progetto_anagraficoBulk,bulk.getOtherField());
+
+
 		}
 	}
+	private void controllaSedipendenteConRapportoValidoPerProgetto(UserContext uc,Progetto_anagraficoBulk progetto_anagraficoBulk,Progetto_other_fieldBulk progetto) throws ComponentException, IntrospectionException, PersistencyException {
 
+		Timestamp dataMinInizioRapp =null;
+		Timestamp dataMaxFineRapp=null;
+
+		AnagraficoHome anagraficoHome = (AnagraficoHome)getHome(uc,AnagraficoBulk.class);
+		for (Iterator di = new BulkList(anagraficoHome.findRapporti(progetto_anagraficoBulk.getAnagrafico())).iterator(); di.hasNext(); ) {
+			RapportoBulk rap_dip = (RapportoBulk) di.next();
+
+			// prelevo, dai rapporti del dipendente, la data inizio più piccola
+			if(dataMinInizioRapp == null){
+				dataMinInizioRapp = rap_dip.getDt_ini_validita();
+			}else if(rap_dip.getDt_ini_validita().compareTo(dataMinInizioRapp)<0){
+				dataMinInizioRapp = rap_dip.getDt_ini_validita();
+			}
+			// prelevo, dai rapporti del dipendente, la data fine più grande
+			if(dataMaxFineRapp == null){
+				dataMaxFineRapp = rap_dip.getDt_fin_validita();
+			}else if(rap_dip.getDt_fin_validita().compareTo(dataMaxFineRapp)>0){
+				dataMaxFineRapp = rap_dip.getDt_fin_validita();
+			}
+
+		}
+		// Se il dipendente non ha rapporti validi per il range di date selezionate
+		if(!(dataMinInizioRapp.compareTo(progetto_anagraficoBulk.getDataInizio()) <= 0 && dataMaxFineRapp.compareTo(progetto_anagraficoBulk.getDataFine()) >= 0))
+		{
+			throw new ApplicationException("Attenzione, l'anagrafica: "+progetto_anagraficoBulk.getAnagrafico().getNome()+" "+progetto_anagraficoBulk.getAnagrafico().getCognome()+" non ha rapporti validi nelle date selezionate");
+		}
+
+	}
 	private boolean isAnagraficaDoppiaSenzaDataFine(ProgettoBulk bulk){
 		if (bulk.getAnagraficheProgetto().stream()
 				.filter(e -> e.getDataFine() == null)
@@ -2767,6 +2811,7 @@ public SQLBuilder selectModuloForPrintByClause (UserContext userContext,Stampa_e
 			throws ComponentException, it.cnr.jada.persistency.PersistencyException, RemoteException {
 
 		AnagraficoComponentSession sess = (AnagraficoComponentSession)it.cnr.jada.util.ejb.EJBCommonServices.createEJB("CNRANAGRAF00_EJB_AnagraficoComponentSession", AnagraficoComponentSession.class);
-		return sess.findAnagraficoDipendenteByClause(userContext,anag_find,clause);
+		boolean controlloValidita=false;
+		return sess.findAnagraficoDipendenteByClause(userContext,anag_find,clause,false);
 	}
 }
