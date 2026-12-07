@@ -2386,7 +2386,7 @@ public class DocTrasportoRientroComponent extends CRUDDetailComponent
             Id_inventarioHome inventarioHome =
                     (Id_inventarioHome) getHome(userContext, Id_inventarioBulk.class);
             Id_inventarioBulk inventario = inventarioHome.findInventarioFor(userContext, false);
-            if (!inventarioHome.isAperto(inventario, CNRUserContext.getEsercizio(userContext)))
+            if (!inventarioHome.isAperto(userContext,inventario, CNRUserContext.getEsercizio(userContext)))
                 return true;
 
         } catch (SQLException | PersistencyException | IntrospectionException ex) {
