@@ -76,7 +76,7 @@ public class DocTraspRientFlowService {
         try {
             return getSession().getEmailUC(userContext, doc);
         } catch (RemoteException e) {
-            throw new ComponentException("Errore remoto nel recupero email creatore", e);
+            throw new ComponentException("Errore remoto nel recupero email user context", e);
         }
     }
 

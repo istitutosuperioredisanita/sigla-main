@@ -2467,8 +2467,8 @@ public class DocTrasportoRientroComponent extends CRUDDetailComponent
     }
 
     /**
-     * Notifica l'esito firma allo user context del documento
-     * Senza email reale usa il destinatario di test.
+     * Notifica l'esito firma allo user context del documento.
+     * Senza email reale usa, solo in test, l'email di fallback configurata.
      */
     public void inviaNotifica(UserContext userContext, Doc_trasporto_rientroBulk doc,
                               String subject, String msg) throws ComponentException {
@@ -3067,8 +3067,16 @@ public class DocTrasportoRientroComponent extends CRUDDetailComponent
             SignatureService service = getSignatureService();
 
             validaBeniRientroOmogenei(userContext, doc, Collections.emptyList());
-            List<String> codiciFiscali = SpringUtil.getBean(DocTraspRientFirmaTestService.class)
-                    .applicaFirmatari(getCodiciFiscaliFirmatari(userContext, doc));
+            DocTraspRientFirmaTestService testService = SpringUtil.getBean(DocTraspRientFirmaTestService.class);
+            List<String> codiciFiscali;
+            if (testService.isAttiva()) {
+                codiciFiscali = testService.firmatariTest(getCodiceFiscaleUC(userContext, doc));
+                if (codiciFiscali == null)
+                    throw new ApplicationException("Test firma: codice fiscale dello user context non trovato "
+                            + "e nessun codice fiscale di fallback configurato.");
+            } else {
+                codiciFiscali = getCodiciFiscaliFirmatari(userContext, doc);
+            }
 
             SignatureDocument fileDaFirmare = new SignatureDocument(
                     nomeFileDaFirmare,
@@ -3183,6 +3191,30 @@ public class DocTrasportoRientroComponent extends CRUDDetailComponent
     /** Template di firma di default (flows.templateFirma.default). */
     private String getTemplateFirme() {
         return SpringUtil.getBean(Environment.class).getProperty("flows.templateFirma.default");
+    }
+
+    /**
+     * Modalità test: codice fiscale dell'utente che ha inserito il documento (anagrafico con stesso
+     * cognome e nome). Null se non determinabile: si userà il CF di fallback configurato.
+     */
+    private String getCodiceFiscaleUC(UserContext userContext, Doc_trasporto_rientroBulk doc)
+            throws ComponentException, PersistencyException {
+        UtenteBulk utente = (UtenteBulk) getHome(userContext, UtenteBulk.class)
+                .findByPrimaryKey(new UtenteBulk(doc.getUtcr()));
+        if (utente == null)
+            return null;
+
+        SQLBuilder sql = getHome(userContext, AnagraficoBulk.class).createSQLBuilder();
+        sql.addClause(FindClause.AND, "cognome", SQLBuilder.EQUALS, utente.getCognome());
+        sql.addClause(FindClause.AND, "nome", SQLBuilder.EQUALS, utente.getNome());
+        List<?> trovati = getHome(userContext, AnagraficoBulk.class).fetchAll(sql);
+        if (trovati.size() != 1) {
+            log.warn("Test firma: trovati {} anagrafici per lo user context {}", trovati.size(), doc.getUtcr());
+            return null;
+        }
+
+        String cf = ((AnagraficoBulk) trovati.get(0)).getCodice_fiscale();
+        return cf == null || cf.isBlank() ? null : cf;
     }
 
     private List<String> getCodiciFiscaliFirmatari(UserContext userContext, Doc_trasporto_rientroBulk doc)
