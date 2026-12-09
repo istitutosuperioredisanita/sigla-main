@@ -32,6 +32,8 @@ import it.cnr.contab.config00.pdcfin.cla.bulk.V_classificazione_vociBulk;
 import it.cnr.contab.config00.pdcfin.cla.bulk.V_classificazione_vociHome;
 import it.cnr.contab.config00.sto.bulk.*;
 import it.cnr.contab.doccont00.core.bulk.*;
+import it.cnr.contab.ordmag.ordini.bulk.OrdineAcqConsegnaBulk;
+import it.cnr.contab.ordmag.ordini.bulk.OrdineAcqConsegnaHome;
 import it.cnr.contab.pdg00.bulk.Pdg_preventivo_etr_detBulk;
 import it.cnr.contab.pdg00.bulk.Pdg_preventivo_spe_detBulk;
 import it.cnr.contab.pdg00.bulk.Pdg_variazioneBase;
@@ -2816,8 +2818,8 @@ public SQLBuilder selectModuloForPrintByClause (UserContext userContext,Stampa_e
 	}
 
 	public RemoteIterator findAnagraficheProgetti(UserContext userContext,CompoundFindClause clause) throws ComponentException, PersistencyException {
-		Progetto_anagraficoHome progettoAnagHome = (Progetto_anagraficoHome) getHome(userContext,Progetto_anagraficoBulk.class);
-		return iterator(userContext, progettoAnagHome.findAnagraficheProgetti(userContext,clause), Progetto_anagraficoBulk.class, "default");
+		Progetto_anagraficoHome progettoAnagHome = (Progetto_anagraficoHome) getHome(userContext, Progetto_anagraficoBulk.class, "stampa_anag_prog", getFetchPolicyName("findAnagraficheProgetti"));
+		return iterator(userContext, progettoAnagHome.findAnagraficheProgetti(userContext,clause), Progetto_anagraficoBulk.class, getFetchPolicyName("findAnagraficheProgetti"));
 
 	}
 }

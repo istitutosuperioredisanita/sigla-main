@@ -29,4 +29,10 @@
 	</columnMap>
 	<persistentProperty
 			name="progetto"/>
+	<fetchPolicy
+			name="it.cnr.contab.progettiric00.comp.ProgettoRicercaComponent.findAnagraficheProgetti">
+		<exclude pattern="*" />
+		<include pattern="progetto"/>
+		<include pattern="anagrafico"/>
+	</fetchPolicy>
 </SQLPersistentInfo>
