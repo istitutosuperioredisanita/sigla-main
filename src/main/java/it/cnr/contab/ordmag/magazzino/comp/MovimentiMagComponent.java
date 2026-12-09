@@ -430,7 +430,7 @@ public class MovimentiMagComponent extends CalcolaImportiMagComponent implements
 		MovimentiMagHome homeMag = (MovimentiMagHome)getHome(userContext, MovimentiMagBulk.class);
 
 		movimentoMag.setBeneServizioUt(lotto.getBeneServizio());
-		movimentoMag.setQuantita(BigDecimal.ONE);
+		movimentoMag.setQuantita(ordineAcqConsegnaBulk.getQuantita());
 		movimentoMag.setDtMovimento(it.cnr.jada.util.ejb.EJBCommonServices.getServerDate());
 		movimentoMag.setDtRiferimento(lotto.getDtCarico());
 		movimentoMag.setMagazzinoUt(magazzinoBulk);

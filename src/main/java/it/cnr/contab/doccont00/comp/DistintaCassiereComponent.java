@@ -5342,6 +5342,12 @@ public class DistintaCassiereComponent extends
             Mandato.InformazioniBeneficiario.Classificazione clas = objectFactory.createMandatoInformazioniBeneficiarioClassificazione();
             Mandato.InformazioniBeneficiario.Bollo bollo = objectFactory.createMandatoInformazioniBeneficiarioBollo();
             SepaCreditTransfer sepa = objectFactory.createSepaCreditTransfer();
+            CtServizioVoP servizioVoP = new CtServizioVoP();
+            servizioVoP.setVerificaBeneficiario(
+                    StVerificaBeneficiario.NO
+            );
+            sepa.setServizioVoP(servizioVoP);
+
             Piazzatura piazzatura = objectFactory.createPiazzatura();
             Beneficiario benef = objectFactory.createBeneficiario();
             Mandato.InformazioniBeneficiario.Sospeso sosp = objectFactory.createMandatoInformazioniBeneficiarioSospeso();

@@ -1003,6 +1003,12 @@ public class OrdineAcqBulk extends OrdineAcqBase
     }
 
     public OggettoBulk initializeForInsert(CRUDBP bp, ActionContext context) {
+        super.initializeForInsert(bp, context);
+        setCdCds(it.cnr.contab.utenze00.bulk.CNRUserInfo.getUnita_organizzativa(context).getCd_cds());
+        setEsercizio(it.cnr.contab.utenze00.bulk.CNRUserInfo.getEsercizio(context));
+        if (isForFirma)
+            setStato(STATO_ALLA_FIRMA);
+
         setFl_mepa(false);
         setStato(STATO_INSERITO);
         setTiAttivita(TipoIVA.ISTITUZIONALE.value());
@@ -1018,24 +1024,13 @@ public class OrdineAcqBulk extends OrdineAcqBase
         return this;
     }
 
-    protected OggettoBulk initialize(it.cnr.jada.util.action.CRUDBP bp, it.cnr.jada.action.ActionContext context) {
-        impostazioniIniziali(context);
-        return super.initialize(bp, context);
-    }
-
     public OggettoBulk initializeForSearch(CRUDBP bp, it.cnr.jada.action.ActionContext context) {
         super.initializeForSearch(bp, context);
-        impostazioniIniziali(context);
+        setEsercizio(it.cnr.contab.utenze00.bulk.CNRUserInfo.getEsercizio(context));
+        if (isForFirma)
+            setStato(STATO_ALLA_FIRMA);
         setNumerazioneOrd(new NumerazioneOrdBulk());
         return this;
-    }
-
-    private void impostazioniIniziali(it.cnr.jada.action.ActionContext context) {
-        setCdCds(it.cnr.contab.utenze00.bulk.CNRUserInfo.getUnita_organizzativa(context).getCd_cds());
-        setEsercizio(it.cnr.contab.utenze00.bulk.CNRUserInfo.getEsercizio(context));
-        if (isForFirma){
-            setStato(STATO_ALLA_FIRMA);
-        }
     }
 
     public OrdineAcqRigaBulk removeFromRigheOrdineColl(int index) {

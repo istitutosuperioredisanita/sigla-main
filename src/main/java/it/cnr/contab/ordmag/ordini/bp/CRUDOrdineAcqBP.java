@@ -23,6 +23,7 @@ import it.cnr.contab.coepcoan00.bp.DetailEcoCogeCRUDController;
 import it.cnr.contab.config00.contratto.bulk.Dettaglio_contrattoBulk;
 import it.cnr.contab.config00.esercizio.bulk.EsercizioBulk;
 import it.cnr.contab.config00.pdcep.bulk.ContoBulk;
+import it.cnr.contab.config00.sto.bulk.Unita_organizzativaBulk;
 import it.cnr.contab.docamm00.bp.*;
 import it.cnr.contab.docamm00.docs.bulk.*;
 import it.cnr.contab.docamm00.ejb.FatturaPassivaComponentSession;
@@ -31,6 +32,7 @@ import it.cnr.contab.doccont00.bp.IDefferedUpdateSaldiBP;
 import it.cnr.contab.doccont00.core.bulk.Accertamento_scadenzarioBulk;
 import it.cnr.contab.doccont00.core.bulk.IDefferUpdateSaldi;
 import it.cnr.contab.doccont00.core.bulk.Obbligazione_scadenzarioBulk;
+import it.cnr.contab.inventario00.ejb.Inventario_beniComponentSession;
 import it.cnr.contab.ordmag.magazzino.bulk.ParametriSelezioneMovimentiBulk;
 import it.cnr.contab.ordmag.magazzino.ejb.MovimentiMagComponentSession;
 import it.cnr.contab.ordmag.ordini.bulk.*;
@@ -112,6 +114,8 @@ public class CRUDOrdineAcqBP extends AllegatiCRUDBP<AllegatoOrdineBulk, OrdineAc
 	private boolean attivaFinanziaria = false;
 	private boolean attivaAnalitica = false;
 	private boolean attivaFirmaOrdine=Boolean.FALSE;
+	private Unita_organizzativaBulk uoScrivania;
+	private boolean supervisore = false;
 
 	public void setDettaglioContrattoCollapse(boolean dettaglioContrattoCollapse) {
 		this.dettaglioContrattoCollapse = dettaglioContrattoCollapse;
@@ -119,9 +123,10 @@ public class CRUDOrdineAcqBP extends AllegatiCRUDBP<AllegatoOrdineBulk, OrdineAc
 
 	public boolean isInputReadonly() {
 		OrdineAcqBulk ordine = (OrdineAcqBulk)getModel();
-		if(ordine == null || isSearching())
+		if (ordine == null || isSearching())
 			return super.isInputReadonly();
 		return 	super.isInputReadonly() || isRibaltato() ||
+				!ordine.getCdCds().equals(this.getUoScrivania().getCd_cds()) ||
                 (!ordine.isStatoOriginaleInserito() && !ordine.isStatoOriginaleInApprovazione() &&
                         ((ordine.isStatoOriginaleAllaFirma() && !ordine.isToBeUpdated()) || !ordine.isStatoOriginaleAllaFirma()));
 	}
@@ -190,10 +195,6 @@ public class CRUDOrdineAcqBP extends AllegatiCRUDBP<AllegatoOrdineBulk, OrdineAc
 					.map(OrdineAcqConsegnaBulk.class::cast);
 			if (ordineAcqConsegnaBulk.isPresent()) {
 				try {
-					if (ordineAcqConsegnaBulk.get().isStatoConsegnaEvasa() || ordineAcqConsegnaBulk.get().isStatoConsegnaEvasaForzatamente()) {
-						final Button button = new Button(Config.getHandler().getProperties(CRUDOrdineAcqBP.class), "Toolbar.visualizzaMovimento");
-						button.writeToolbarButton(pagecontext.getOut(), true, HttpActionContext.isFromBootstrap(pagecontext));
-					}
                     if (ordineAcqConsegnaBulk.get().isStatoConsegnaEvasa()) {
                         final Button button = new Button(Config.getHandler().getProperties(CRUDOrdineAcqBP.class), "Toolbar.scritturaEconomica");
                         button.writeToolbarButton(pagecontext.getOut(), true, HttpActionContext.isFromBootstrap(pagecontext));
@@ -209,6 +210,16 @@ public class CRUDOrdineAcqBP extends AllegatiCRUDBP<AllegatoOrdineBulk, OrdineAc
 							button.writeToolbarButton(pagecontext.getOut(), true, HttpActionContext.isFromBootstrap(pagecontext));
 						} else {
 							final Button button = new Button(Config.getHandler().getProperties(CRUDOrdineAcqBP.class), "Toolbar.visualizzaFattura");
+							button.writeToolbarButton(pagecontext.getOut(), true, HttpActionContext.isFromBootstrap(pagecontext));
+						}
+					}
+					if (isSupervisore()) {
+						if (ordineAcqConsegnaBulk.get().isStatoConsegnaEvasa() || ordineAcqConsegnaBulk.get().isStatoConsegnaEvasaForzatamente()) {
+							final Button button = new Button(Config.getHandler().getProperties(CRUDOrdineAcqBP.class), "Toolbar.visualizzaMovimento");
+							button.writeToolbarButton(pagecontext.getOut(), true, HttpActionContext.isFromBootstrap(pagecontext));
+						}
+						if (ordineAcqConsegnaBulk.get().isStatoConsegnaEvasa()) {
+							final Button button = new Button(Config.getHandler().getProperties(CRUDOrdineAcqBP.class), "Toolbar.visualizzaBeniInventariati");
 							button.writeToolbarButton(pagecontext.getOut(), true, HttpActionContext.isFromBootstrap(pagecontext));
 						}
 					}
@@ -869,11 +880,11 @@ public class CRUDOrdineAcqBP extends AllegatiCRUDBP<AllegatoOrdineBulk, OrdineAc
 		return super.initializeModelForEditAllegati(actioncontext, oggettobulk, path,false);
 	}
 
-
-
 	@Override
 	protected void basicEdit(ActionContext actioncontext, OggettoBulk oggettobulk, boolean flag) throws BusinessProcessException {
 		super.basicEdit(actioncontext, oggettobulk, flag);
+		if (!((OrdineAcqBulk)oggettobulk).getCdCds().equals(it.cnr.contab.utenze00.bulk.CNRUserInfo.getUnita_organizzativa(actioncontext).getCd_cds()))
+			this.setStatus(BulkBP.VIEW);
 		if (this.isInputReadonly())
 			this.setStatus(FormController.VIEW);
 	}
@@ -982,6 +993,8 @@ public class CRUDOrdineAcqBP extends AllegatiCRUDBP<AllegatoOrdineBulk, OrdineAc
 			attivaFinanziaria = Utility.createConfigurazioneCnrComponentSession().isAttivaFinanziaria(context.getUserContext(), esercizioScrivania);
 			attivaAnalitica = Utility.createConfigurazioneCnrComponentSession().isAttivaAnalitica(context.getUserContext(), esercizioScrivania);
 			resultRigheEcoTestata.setCollapsed(Boolean.FALSE);
+			setUoScrivania(it.cnr.contab.utenze00.bulk.CNRUserInfo.getUnita_organizzativa(context));
+			setSupervisore(Utility.createUtenteComponentSession().isSupervisore(context.getUserContext()));
 
 			attivaFirmaOrdine= Utility.createConfigurazioneCnrComponentSession().isAttivaFirmaOrdine(context.getUserContext(), esercizioScrivania);
 
@@ -1215,8 +1228,20 @@ public class CRUDOrdineAcqBP extends AllegatiCRUDBP<AllegatoOrdineBulk, OrdineAc
 		} catch (ComponentException | RemoteException e) {
 			throw handleException(e);
 		}
-
     }
+
+	public RemoteIterator ricercaBeniInventariati(ActionContext actioncontext) throws BusinessProcessException {
+		try {
+			Inventario_beniComponentSession cs = Utility.createInventario_beniComponentSession();
+			if (cs == null) return null;
+			OrdineAcqConsegnaBulk cons = (OrdineAcqConsegnaBulk)this.getConsegne().getModel();
+			if (cons!=null)
+				return cs.selectBeniFor(actioncontext.getUserContext(), cons);
+			throw new ApplicationException("E' necessario selezionare almeno una consegna");
+		} catch (ComponentException | RemoteException e) {
+			throw handleException(e);
+		}
+	}
 
     @Override
     public void completeSearchTool(ActionContext actioncontext, OggettoBulk oggettobulk, FieldProperty fieldproperty) throws BusinessProcessException, ValidationException {
@@ -1233,4 +1258,20 @@ public class CRUDOrdineAcqBP extends AllegatiCRUDBP<AllegatoOrdineBulk, OrdineAc
                 throw ex;
         }
     }
+
+	public Unita_organizzativaBulk getUoScrivania() {
+		return uoScrivania;
+	}
+
+	public void setUoScrivania(Unita_organizzativaBulk bulk) {
+		uoScrivania = bulk;
+	}
+
+	public boolean isSupervisore() {
+		return supervisore;
+	}
+
+	public void setSupervisore(boolean supervisore) {
+		this.supervisore = supervisore;
+	}
 }

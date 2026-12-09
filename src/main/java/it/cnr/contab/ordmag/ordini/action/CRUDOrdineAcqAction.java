@@ -48,6 +48,8 @@ import it.cnr.contab.doccont00.core.bulk.ObbligazioneBulk;
 import it.cnr.contab.doccont00.core.bulk.Obbligazione_scadenzarioBulk;
 import it.cnr.contab.doccont00.core.bulk.OptionRequestParameter;
 import it.cnr.contab.doccont00.ejb.ObbligazioneAbstractComponentSession;
+import it.cnr.contab.inventario00.bp.CRUDInventarioBeniBP;
+import it.cnr.contab.inventario00.docs.bulk.Inventario_beniBulk;
 import it.cnr.contab.ordmag.anag00.*;
 import it.cnr.contab.ordmag.magazzino.bulk.MovimentiMagBulk;
 import it.cnr.contab.ordmag.ordini.bp.CRUDEvasioneOrdineBP;
@@ -2307,6 +2309,60 @@ public class CRUDOrdineAcqAction extends it.cnr.jada.util.action.CRUDAction {
 
         } catch (Exception e) {
             return handleException(context,e);
+        }
+    }
+
+    public Forward doVisualizzaBeniInventariati(ActionContext context) {
+        final CRUDOrdineAcqBP crudOrdineAcqBP = (CRUDOrdineAcqBP) context.getBusinessProcess();
+        try {
+            crudOrdineAcqBP.fillModel(context);
+            OrdineAcqConsegnaBulk cons = (OrdineAcqConsegnaBulk)crudOrdineAcqBP.getConsegne().getModel();
+
+            CRUDInventarioBeniBP nbp = (CRUDInventarioBeniBP) context.createBusinessProcess("CRUDInventarioBeniBP", new Object[]{"V"});
+            nbp.setStatus(FormController.VIEW);
+            nbp.setSearchButtonHidden(Boolean.TRUE);
+            nbp.setFreeSearchButtonHidden(Boolean.TRUE);
+            nbp.resetForSearch(context);
+            nbp.setSearchResultColumnSet("includeFieldAttiva");
+
+            it.cnr.jada.util.RemoteIterator ri = crudOrdineAcqBP.ricercaBeniInventariati(context);
+            ri = it.cnr.jada.util.ejb.EJBCommonServices.openRemoteIterator(context, ri);
+            if (ri.countElements() == 0) {
+                it.cnr.jada.util.ejb.EJBCommonServices.closeRemoteIterator(context, ri);
+                throw new it.cnr.jada.comp.ApplicationException("Attenzione: Nessun dato disponibile.");
+            }
+            nbp = (CRUDInventarioBeniBP) context.addBusinessProcess(nbp);
+            if (ri.countElements() == 1) {
+                Inventario_beniBulk oggettobulk1 = (Inventario_beniBulk) ri.nextElement();
+                EJBCommonServices.closeRemoteIterator(context, ri);
+                this.doRiportaSelezioneBeneColl(context, oggettobulk1);
+                return nbp;
+            } else {
+                SelezionatoreListaBP selezionatorelistabp = (SelezionatoreListaBP) context.createBusinessProcess("Selezionatore");
+                selezionatorelistabp.setIterator(context, ri);
+                selezionatorelistabp.setBulkInfo(it.cnr.jada.bulk.BulkInfo.getBulkInfo(Inventario_beniBulk.class));
+                context.addHookForward("seleziona", this, "doRiportaSelezioneBeneColl");
+                context.addHookForward("annulla_seleziona", this, "doAnnullaRiportaSelezione");
+                return context.addBusinessProcess(selezionatorelistabp);
+            }
+        } catch (Throwable e) {
+            return handleException(context, e);
+        }
+    }
+
+    public Forward doRiportaSelezioneBeneColl(ActionContext context) throws RemoteException {
+        HookForward caller = (HookForward)context.getCaller();
+        context.removeHookForward("annulla_seleziona");
+        Inventario_beniBulk inventarioBeniBulk = (Inventario_beniBulk)caller.getParameter("focusedElement");
+        return doRiportaSelezioneBeneColl(context, inventarioBeniBulk);
+    }
+
+    public Forward doRiportaSelezioneBeneColl(ActionContext context, Inventario_beniBulk inventarioBeniBulk) throws RemoteException {
+        try {
+            getBusinessProcess(context).edit(context, inventarioBeniBulk);
+            return context.findDefaultForward();
+        } catch (Exception exception) {
+            return handleException(context, exception);
         }
     }
 
