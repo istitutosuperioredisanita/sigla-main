@@ -56,6 +56,8 @@ public class AccountDTO {
     private Boolean utenteMultiplo;
     private Boolean abilitatoLdap;
     private Collection<String> applicationRole;
+    /** Unità Organizzative su cui l'utente ha il ruolo RESPONSABILE_UO (usate per impostare il contesto del cruscotto) */
+    private Collection<String> uoResponsabile;
 
     public AccountDTO(UtenteBulk currentUser) {
         super();
@@ -307,5 +309,13 @@ public class AccountDTO {
 
     public void setApplicationRole(Collection<String> applicationRole) {
         this.applicationRole = applicationRole;
+    }
+
+    public Collection<String> getUoResponsabile() {
+        return uoResponsabile;
+    }
+
+    public void setUoResponsabile(Collection<String> uoResponsabile) {
+        this.uoResponsabile = uoResponsabile;
     }
 }

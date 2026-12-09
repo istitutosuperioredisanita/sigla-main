@@ -20,7 +20,9 @@ package it.cnr.contab.web.rest.resource.docamm;
 import it.cnr.contab.doccont00.consultazioni.bulk.VControlliPCCBulk;
 import it.cnr.contab.utenze00.bp.CNRUserContext;
 import it.cnr.contab.web.rest.exception.RestException;
+import it.cnr.contab.web.rest.config.SIGLARoles;
 import it.cnr.contab.web.rest.local.docamm.AcquistiLocal;
+import it.cnr.contab.web.rest.resource.util.ResponsabileUOHelper;
 import it.cnr.contab.web.rest.model.TreeNode;
 import it.cnr.jada.ejb.CRUDComponentSession;
 import it.cnr.si.service.dto.anagrafica.letture.PersonaEntitaOrganizzativaWebDto;
@@ -69,9 +71,11 @@ public class AcquistiResource implements AcquistiLocal {
         LOGGER.debug("REST request per acquisti per stato.");
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         final VControlliPCCBulk vControlliPCCBulk = new VControlliPCCBulk();
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, codice);
         try {
             List<VControlliPCCBulk> dati =
-                    crudComponentSession.find(userContext, VControlliPCCBulk.class, "findRiepilogoPerStato", userContext, vControlliPCCBulk, codice);
+                    crudComponentSession.find(userContext, VControlliPCCBulk.class, "findRiepilogoPerStato", userContext, vControlliPCCBulk, uoFiltro);
             LOGGER.debug("Fine REST per acquisti per stato.");
             return Response.ok(dati.stream().sorted(Comparator.comparing(VControlliPCCBulk::getRiepilogo_stato_esercizio)).collect(Collectors.toList())).build();
         } catch (Exception _ex) {

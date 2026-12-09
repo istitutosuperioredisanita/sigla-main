@@ -40,12 +40,13 @@ import java.util.List;
 @Path("/acquisti")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-@RolesAllowed(value = {SIGLARoles.SUPERVISORE})
+@RolesAllowed(value = {SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
 @Tag(name = "Acquisti")
 public interface AcquistiLocal {
 
     @GET
     @Path("/struttura/{esercizio}")
+    @RolesAllowed(value = {SIGLARoles.SUPERVISORE})
     @Operation(summary = "Recupera i dati relativi agli acquisti ragruppati per struttura",
             description = "Accesso consentito solo alle utenze abilitate al ruolo SUPERVISORE"
     )
@@ -66,7 +67,7 @@ public interface AcquistiLocal {
     @GET
     @Path("/stato")
     @Operation(summary = "Recupera i dati relativi agli acquisti ragruppati per stato",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(

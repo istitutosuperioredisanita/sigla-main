@@ -30,6 +30,7 @@ import it.cnr.contab.progettiric00.tabrif.bulk.Tipo_progettoBulk;
 import it.cnr.contab.varstanz00.bulk.Var_stanz_resBulk;
 import it.cnr.contab.utenze00.bp.CNRUserContext;
 import it.cnr.contab.web.rest.exception.RestException;
+import it.cnr.contab.web.rest.config.SIGLARoles;
 import it.cnr.contab.web.rest.local.util.ProgettoPianoEconomicoLocal;
 import it.cnr.contab.web.rest.model.*;
 import it.cnr.jada.bulk.OggettoBulk;
@@ -107,9 +108,15 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         logger.debug("REST request per fondi di funzionamento per uo.");
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
         try {
             List<Unita_organizzativaBulk> dati =
                     crudComponentSession.find(userContext, Unita_organizzativaBulk.class, "findFondiFunzionamento", userContext, esercizio, cds, voce);
+            if (uoVincolata.isPresent()) {
+                dati = dati.stream()
+                        .filter(u -> uoVincolata.get().equals(u.getCd_unita_organizzativa()))
+                        .collect(Collectors.toList());
+            }
             logger.debug("Fine REST per fondi di funzionamento per uo.");
             return Response.ok(
                     dati
@@ -128,9 +135,11 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         logger.debug("REST request per fondi di funzionamento per tipo.");
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
         try {
             List<TipoFinanziamentoBulk> dati =
-                    crudComponentSession.find(userContext, TipoFinanziamentoBulk.class, "findFondiFunzionamento", userContext, esercizio, uo);
+                    crudComponentSession.find(userContext, TipoFinanziamentoBulk.class, "findFondiFunzionamento", userContext, esercizio, uoFiltro);
             logger.debug("Fine REST per fondi di funzionamento per tipo.");
             return Response.ok(
                     dati
@@ -149,9 +158,11 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         logger.debug("REST request per fondi di funzionamento per tipo progetto.");
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
         try {
             List<Tipo_progettoBulk> dati =
-                    crudComponentSession.find(userContext, Tipo_progettoBulk.class, "findFondiFunzionamento", userContext, esercizio, uo);
+                    crudComponentSession.find(userContext, Tipo_progettoBulk.class, "findFondiFunzionamento", userContext, esercizio, uoFiltro);
             logger.debug("Fine REST per fondi di funzionamento per tipo.");
             return Response.ok(
                     dati
@@ -170,9 +181,11 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         logger.debug("REST request per fondi di funzionamento per elemento voce.");
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
         try {
             List<Elemento_voceBulk> dati =
-                    crudComponentSession.find(userContext, Elemento_voceBulk.class, "findFondiFunzionamento", userContext, esercizio, uo);
+                    crudComponentSession.find(userContext, Elemento_voceBulk.class, "findFondiFunzionamento", userContext, esercizio, uoFiltro);
             logger.debug("Fine REST per fondi di funzionamento per tipo.");
             return Response.ok(
                     dati
@@ -191,9 +204,11 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         logger.debug("REST request per fondi di funzionamento per ente finanziatore.");
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
         try {
             List<TerzoBulk> dati =
-                    crudComponentSession.find(userContext, TerzoBulk.class, "findFondiFunzionamentoEnteFinanziatore", userContext, esercizio, uo);
+                    crudComponentSession.find(userContext, TerzoBulk.class, "findFondiFunzionamentoEnteFinanziatore", userContext, esercizio, uoFiltro);
             logger.debug("Fine REST per fondi di funzionamento per ente finanziatore.");
             return Response.ok(
                     dati
@@ -213,9 +228,11 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
         Optional.ofNullable(uo).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, Unità Organizzativa obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
         try {
             List<ProgettoBulk> dati =
-                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoUO", userContext, esercizio, uo, voce);
+                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoUO", userContext, esercizio, uoFiltro, voce);
             logger.debug("Fine REST per fondi di funzionamento per UO.");
             return Response.ok(
                     dati
@@ -235,9 +252,11 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
         Optional.ofNullable(tipo).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, Unità Organizzativa obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
         try {
             List<ProgettoBulk> dati =
-                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoTipoFinanziamento", userContext, esercizio, tipo, uo);
+                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoTipoFinanziamento", userContext, esercizio, tipo, uoFiltro);
             logger.debug("Fine REST per fondi di funzionamento per UO.");
             return Response.ok(
                     dati
@@ -257,9 +276,11 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
         Optional.ofNullable(tipo).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, Unità Organizzativa obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
         try {
             List<ProgettoBulk> dati =
-                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoTipoProgetto", userContext, esercizio, tipo, uo);
+                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoTipoProgetto", userContext, esercizio, tipo, uoFiltro);
             logger.debug("Fine REST per fondi di funzionamento per UO.");
             return Response.ok(
                     dati
@@ -279,9 +300,11 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
         Optional.ofNullable(codice).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, Unità Organizzativa obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
         try {
             List<ProgettoBulk> dati =
-                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoElementoVoce", userContext, esercizio, codice, uo);
+                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoElementoVoce", userContext, esercizio, codice, uoFiltro);
             logger.debug("Fine REST per fondi di funzionamento per UO.");
             return Response.ok(
                     dati
@@ -301,9 +324,11 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
         Optional.ofNullable(cdTerzo).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, Ente Finanziatore obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
         try {
             List<ProgettoBulk> dati =
-                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoEnteFinanziatore", userContext, esercizio, cdTerzo, uo);
+                    crudComponentSession.find(userContext, ProgettoBulk.class, "findFondiFunzionamentoEnteFinanziatore", userContext, esercizio, cdTerzo, uoFiltro);
             logger.debug("Fine REST per fondi di funzionamento per UO.");
             return Response.ok(
                     dati
@@ -323,6 +348,8 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
         Optional.ofNullable(cdProgetto).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, Codice progetto obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        verificaProgettoDellaUO(userContext, uoVincolata, esercizio, cdProgetto);
         try {
             List<V_saldi_voce_progettoBulk> dati =
                     crudComponentSession.find(userContext, V_saldi_voce_progettoBulk.class, "findByCodiceProgetto", userContext, esercizio, cdProgetto, elementiVoce);
@@ -348,6 +375,8 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
         Optional.ofNullable(cdProgetto).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, Codice progetto obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE);
+        verificaProgettoDellaUO(userContext, uoVincolata, esercizio, cdProgetto);
         try {
             List<Ass_progetto_piaeco_voceBulk> dati =
                     crudComponentSession.find(userContext, Ass_progetto_piaeco_voceBulk.class, "findByCodiceProgetto", userContext, esercizio, cdProgetto);
@@ -370,6 +399,21 @@ public class ProgettoPianoEconomicoResource implements ProgettoPianoEconomicoLoc
         } catch (Exception _ex) {
             logger.error("REST request per fondi di funzionamento per progetto.ERROR: ", _ex);
             return Response.status(Response.Status.INTERNAL_SERVER_ERROR).entity(Collections.singletonMap("ERROR", _ex)).build();
+        }
+    }
+
+    /**
+     * Per gli utenti RESPONSABILE_UO verifica che il progetto appartenga alla UO del contesto.
+     */
+    private void verificaProgettoDellaUO(CNRUserContext userContext, Optional<String> uoVincolata, Integer esercizio, String cdProgetto) throws Exception {
+        if (uoVincolata.isEmpty()) {
+            return;
+        }
+        List<ProgettoBulk> progetti = crudComponentSession.find(userContext, ProgettoBulk.class, "findProgettoByCodice", userContext, esercizio, cdProgetto);
+        boolean consentito = progetti.stream().anyMatch(p -> uoVincolata.get().equals(p.getCd_unita_organizzativa()));
+        if (!consentito) {
+            throw new RestException(Response.Status.FORBIDDEN,
+                    "Il progetto " + cdProgetto + " non appartiene all'Unità Organizzativa " + uoVincolata.get() + ".");
         }
     }
 }

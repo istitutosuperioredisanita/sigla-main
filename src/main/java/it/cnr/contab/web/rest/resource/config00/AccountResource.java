@@ -21,6 +21,7 @@ import it.cnr.contab.utente00.nav.ejb.GestioneLoginComponentSession;
 import it.cnr.contab.utenze00.bp.CNRUserContext;
 import it.cnr.contab.utenze00.bulk.UtenteBulk;
 import it.cnr.contab.utenze00.bulk.Utente_unita_ruoloBulk;
+import it.cnr.contab.web.rest.config.SIGLARoles;
 import it.cnr.contab.web.rest.exception.InvalidPasswordException;
 import it.cnr.contab.web.rest.exception.UnprocessableEntityException;
 import it.cnr.contab.web.rest.local.config00.AccountLocal;
@@ -152,18 +153,28 @@ public class AccountResource implements AccountLocal {
         /**
          * Cerco il ruoli assegnati all'utenza
          */
-        accountDTO.setApplicationRole(crudComponentSession.find(
+        final List<Utente_unita_ruoloBulk> ruoli = ((List<?>) crudComponentSession.find(
                         userContext,
                         Utente_unita_ruoloBulk.class,
                         "findRuoliByCdUtente",
                         userContext,
                         accountDTO.getUsername(),
-                        null)
+                        null))
                 .stream()
                 .map(Utente_unita_ruoloBulk.class::cast)
+                .toList();
+        accountDTO.setApplicationRole(ruoli
+                .stream()
                 .map(Utente_unita_ruoloBulk::getCd_ruolo)
                 .map(s -> String.format("APPLICATION_ROLE_%s", s))
                 .distinct()
+                .toList());
+        accountDTO.setUoResponsabile(ruoli
+                .stream()
+                .filter(r -> SIGLARoles.RESPONSABILE_UO.equals(r.getCd_ruolo()))
+                .map(Utente_unita_ruoloBulk::getCd_unita_organizzativa)
+                .distinct()
+                .sorted()
                 .toList());
         accountDTO.setEsercizio(userContext.getEsercizio());
         accountDTO.setCds(userContext.getCd_cds());

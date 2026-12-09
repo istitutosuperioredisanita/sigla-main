@@ -39,14 +39,14 @@ import java.util.Map;
 @Path("/indicatorePagamenti")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-@RolesAllowed(value = {SIGLARoles.INDICEPAGAMENTI, SIGLARoles.SUPERVISORE})
+@RolesAllowed(value = {SIGLARoles.INDICEPAGAMENTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
 @Tag(name = "Indice di tempestività pagamenti")
 public interface IndicatorePagamentiLocal {
 
     @GET
     @Path("/riepilogo/{esercizio}")
     @Operation(summary = "Recupera i dati relativi all'indice di tempestività dei pagamenti riferito all'esercizio specificato",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo INDICATORE_PAGAMENTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo INDICATORE_PAGAMENTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
