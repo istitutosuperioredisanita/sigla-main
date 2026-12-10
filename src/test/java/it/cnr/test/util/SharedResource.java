@@ -10,6 +10,10 @@ public class SharedResource {
 
     private String val04;
 
+    private String val05;
+
+    private String val06;
+
     public String getVal01() {
         return val01;
     }
@@ -40,5 +44,21 @@ public class SharedResource {
 
     public void setVal04(String val04) {
         this.val04 = val04;
+    }
+
+    public String getVal05() {
+        return val05;
+    }
+
+    public void setVal05(String val05) {
+        this.val05 = val05;
+    }
+
+    public String getVal06() {
+        return val06;
+    }
+
+    public void setVal06(String val06) {
+        this.val06 = val06;
     }
 }

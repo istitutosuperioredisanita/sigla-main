@@ -57,8 +57,6 @@ public class Transito_beni_ordiniBulk extends Transito_beni_ordiniBase {
 	private Tipo_ammortamentoBulk tipo_ammortamento;
 	private Collection ti_ammortamenti;
 	private Ubicazione_beneBulk ubicazione;
-	// VALORE_UNITARIO
-	private java.math.BigDecimal valore_unitario;
 
 	private it.cnr.contab.anagraf00.core.bulk.TerzoBulk assegnatario;
 
@@ -286,14 +284,6 @@ public Ubicazione_beneBulk getUbicazione() {
 }
 /**
  * Insert the method's description here.
- * Creation date: (06/03/2002 18.20.55)
- * @return it.cnr.jada.bulk.SimpleBulkList
- */
-public java.math.BigDecimal getValore_unitario() {
-	return valore_unitario;
-}
-/**
- * Insert the method's description here.
  * Creation date: (10/01/2002 12.06.58)
  * @return java.lang.Float
  */
@@ -407,9 +397,6 @@ public void setTipo_ammortamento(Tipo_ammortamentoBulk newTipo_ammortamento) {
  */
 public void setUbicazione(Ubicazione_beneBulk newUbicazione) {
 	ubicazione = newUbicazione;
-}
-public void setValore_unitario(java.math.BigDecimal newValore_unitario) {
-	valore_unitario = newValore_unitario;
 }
 
 	public Collection getCondizioni() {

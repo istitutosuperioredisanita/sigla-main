@@ -17,24 +17,18 @@
 
 package it.cnr.contab.ordmag.magazzino.ejb;
 
-import it.cnr.contab.inventario00.docs.bulk.Transito_beni_ordiniBulk;
 import it.cnr.contab.ordmag.magazzino.bulk.*;
-import it.cnr.contab.ordmag.ordini.bulk.EvasioneOrdineRigaBulk;
-import it.cnr.contab.ordmag.ordini.bulk.OrdineAcqConsegnaBulk;
 import it.cnr.jada.UserContext;
-import it.cnr.jada.bulk.OggettoBulk;
 import it.cnr.jada.comp.ApplicationException;
 import it.cnr.jada.comp.ComponentException;
 import it.cnr.jada.persistency.PersistencyException;
-import it.cnr.jada.util.RemoteIterator;
 
 import java.rmi.RemoteException;
-import java.util.List;
 
 public class TransactionalTransitoBeniOrdiniComponentSession extends it.cnr.jada.ejb.TransactionalCRUDComponentSession implements TransitoBeniOrdiniComponentSession {
-	public Transito_beni_ordiniBulk gestioneTransitoInventario(UserContext userContext, MovimentiMagBulk movimentoCarico)  throws ComponentException, PersistencyException, RemoteException, ApplicationException{
+	public void gestioneTransitoInventario(UserContext userContext, MovimentiMagBulk movimentoCarico)  throws ComponentException, RemoteException, ApplicationException{
 	try {
-		return (Transito_beni_ordiniBulk) invoke("gestioneTransitoInventario",new Object[] {
+		invoke("gestioneTransitoInventario",new Object[] {
 				userContext,
 				movimentoCarico});
 	} catch(RemoteException e) {

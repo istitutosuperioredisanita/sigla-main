@@ -1,3 +1,5 @@
+<%@page import="it.cnr.jada.UserContext"%>
+<%@page import="it.cnr.contab.util.Utility"%>
 <%@ page pageEncoding="UTF-8"
 	import="it.cnr.jada.util.jsp.*,
 		it.cnr.jada.action.*,
@@ -12,8 +14,6 @@
    if(bene!=null && bene.getNota_canc() != null && !bene.getNota_canc().isEmpty()){
         bene.setFl_transito_canc(true);
    }
-
-
 %>
     <table>
         <tr>
