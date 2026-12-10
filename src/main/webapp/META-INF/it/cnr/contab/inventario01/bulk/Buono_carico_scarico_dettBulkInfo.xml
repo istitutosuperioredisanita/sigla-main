@@ -74,6 +74,7 @@
 		inputType="TEXT"
 		inputSize="22"
 		maxLength="22"
+		readonlyProperty="provenienzaOrdine"
 		label="Quantita" />
 	<fieldProperty
 		name="valore_unitario"
@@ -124,7 +125,9 @@
 		name="ti_istituzionale_commerciale"
 		property="bene.ti_commerciale_istituzionale"
 		keysProperty="bene.ti_istituzionale_commercialeKeys"
-		label="Tipo Bene" 
+		label="Tipo Bene"
+		readonlyProperty="notAbledToModifyTipoIstCom"
+		layout="HORIZONTAL"
 		inputType="RADIOGROUP"/>
 	<fieldProperty
 		name="numeroBeneCompleto"

@@ -406,7 +406,8 @@
 		name="ti_istituzionale_commerciale"
 		property="ti_commerciale_istituzionale"
 		keysProperty="ti_istituzionale_commercialeKeys"
-		label="Tipo Bene" 
+		label="Tipo Bene"
+		layout="HORIZONTAL"
 		inputType="RADIOGROUP"/>
 		
 	<fieldProperty

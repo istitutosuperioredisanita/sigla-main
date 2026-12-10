@@ -43,12 +43,11 @@ public class TransitoBeniOrdiniComponentSessionBean extends it.cnr.jada.ejb.CRUD
 }
 
 
-public Transito_beni_ordiniBulk gestioneTransitoInventario(UserContext userContext, MovimentiMagBulk movimentoCarico)  throws ComponentException, PersistencyException, RemoteException, ApplicationException{
+public void gestioneTransitoInventario(UserContext userContext, MovimentiMagBulk movimentoCarico)  throws RemoteException, ComponentException {
 	pre_component_invocation(userContext,componentObj);
 	try {
-		Transito_beni_ordiniBulk result = ((TransitoBeniOrdiniComponent)componentObj).gestioneTransitoInventario(userContext, movimentoCarico);
+		((TransitoBeniOrdiniComponent)componentObj).gestioneTransitoInventario(userContext, movimentoCarico);
 		component_invocation_succes(userContext,componentObj);
-		return result;
 	} catch(it.cnr.jada.comp.NoRollbackException e) {
 		component_invocation_succes(userContext,componentObj);
 		throw e;

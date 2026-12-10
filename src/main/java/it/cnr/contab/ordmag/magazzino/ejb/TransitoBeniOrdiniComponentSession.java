@@ -33,5 +33,5 @@ import java.util.List;
 
 @Remote
 public interface TransitoBeniOrdiniComponentSession extends it.cnr.jada.ejb.CRUDComponentSession{
-    public Transito_beni_ordiniBulk gestioneTransitoInventario(UserContext userContext, MovimentiMagBulk movimentoCarico)  throws ComponentException, PersistencyException, RemoteException, ApplicationException;
+    void gestioneTransitoInventario(UserContext userContext, MovimentiMagBulk movimentoCarico)  throws RemoteException, ComponentException;
 }

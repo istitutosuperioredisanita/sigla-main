@@ -19,22 +19,21 @@ package it.cnr.contab.ordmag.magazzino.comp;
 
 import it.cnr.contab.anagraf00.core.bulk.TerzoBulk;
 import it.cnr.contab.anagraf00.ejb.TerzoComponentSession;
-import it.cnr.contab.docamm00.tabrif.bulk.Bene_servizioBulk;
-import it.cnr.contab.docamm00.tabrif.bulk.Bene_servizioHome;
-import it.cnr.contab.docamm00.tabrif.bulk.Categoria_gruppo_inventBulk;
-import it.cnr.contab.docamm00.tabrif.bulk.Categoria_gruppo_inventHome;
+import it.cnr.contab.docamm00.docs.bulk.Fattura_passivaBulk;
+import it.cnr.contab.docamm00.docs.bulk.Fattura_passivaHome;
+import it.cnr.contab.docamm00.tabrif.bulk.*;
 import it.cnr.contab.inventario00.docs.bulk.Transito_beni_ordiniBulk;
 import it.cnr.contab.inventario00.tabrif.bulk.*;
-import it.cnr.contab.inventario01.bulk.Doc_trasporto_rientroBulk;
 import it.cnr.contab.ordmag.magazzino.bulk.LottoMagBulk;
 import it.cnr.contab.ordmag.magazzino.bulk.LottoMagHome;
 import it.cnr.contab.ordmag.magazzino.bulk.MovimentiMagBulk;
-import it.cnr.contab.ordmag.ordini.bulk.OrdineAcqBulk;
-import it.cnr.contab.ordmag.ordini.bulk.OrdineAcqHome;
+import it.cnr.contab.ordmag.ordini.bulk.*;
+import it.cnr.contab.ordmag.ordini.dto.ImportoOrdine;
+import it.cnr.contab.ordmag.ordini.dto.ParametriCalcoloImportoOrdine;
+import it.cnr.contab.ordmag.ordini.ejb.OrdineAcqComponentSession;
 import it.cnr.contab.util.Utility;
 import it.cnr.jada.UserContext;
 import it.cnr.jada.bulk.OggettoBulk;
-import it.cnr.jada.comp.ApplicationException;
 import it.cnr.jada.comp.CRUDComponent;
 import it.cnr.jada.comp.ComponentException;
 import it.cnr.jada.comp.ICRUDMgr;
@@ -43,8 +42,13 @@ import it.cnr.jada.persistency.PersistencyException;
 import it.cnr.jada.persistency.sql.*;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.rmi.RemoteException;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 
 public class TransitoBeniOrdiniComponent extends CRUDComponent implements ICRUDMgr, Cloneable, Serializable {
 	@Override
@@ -137,11 +141,16 @@ public class TransitoBeniOrdiniComponent extends CRUDComponent implements ICRUDM
 
 	}
 
-	public Transito_beni_ordiniBulk  gestioneTransitoInventario(UserContext userContext, MovimentiMagBulk movimentoCarico)  throws ComponentException, PersistencyException, RemoteException, ApplicationException  {
+	public void gestioneTransitoInventario(UserContext userContext, MovimentiMagBulk movimentoCarico)  throws ComponentException  {
 		try {
 			Bene_servizioHome bene_servizioHome = (Bene_servizioHome)getHome(userContext, Bene_servizioBulk.class);
 			Bene_servizioBulk bene_servizioBulk = (Bene_servizioBulk)bene_servizioHome.findByPrimaryKey(movimentoCarico.getLottoMag().getBeneServizio());
 			if (bene_servizioBulk.getFl_gestione_inventario()){
+				List<Transito_beni_ordiniBulk> beneList = new ArrayList<>();
+
+				OrdineAcqHome ordineAcqHome = (OrdineAcqHome)getHome(userContext, OrdineAcqBulk.class);
+				OrdineAcqBulk ordineAcqBulk = (OrdineAcqBulk) ordineAcqHome.findByPrimaryKey(movimentoCarico.getLottoMag().getOrdineAcqConsegna().getOrdineAcqRiga().getOrdineAcq());
+
 				for (int i = 0; i < movimentoCarico.getQuantita().intValue(); i++){
 					Transito_beni_ordiniBulk bene = new Transito_beni_ordiniBulk();
 					Id_inventarioHome inventarioHome = (Id_inventarioHome) getHome(userContext, Id_inventarioBulk.class);
@@ -155,19 +164,15 @@ public class TransitoBeniOrdiniComponent extends CRUDComponent implements ICRUDM
 					bene.setStato(Transito_beni_ordiniBulk.STATO_INSERITO);
 					LottoMagHome lottoMagHome = (LottoMagHome)getHome(userContext, LottoMagBulk.class);
 					LottoMagBulk lottoMagBulk = (LottoMagBulk) lottoMagHome.findByPrimaryKey(movimentoCarico.getLottoMag());
-					bene.setValore_unitario(lottoMagBulk.getCostoUnitario());
 					bene.setDs_bene(bene_servizioBulk.getDs_bene_servizio());
 					bene.setDt_acquisizione(movimentoCarico.getDtRiferimento());
-					bene.setValore_iniziale(bene.getValore_unitario());
-					OrdineAcqHome ordineAcqHome = (OrdineAcqHome)getHome(userContext, OrdineAcqBulk.class);
-					OrdineAcqBulk ordineAcqBulk = (OrdineAcqBulk) ordineAcqHome.findByPrimaryKey(movimentoCarico.getLottoMag().getOrdineAcqConsegna().getOrdineAcqRiga().getOrdineAcq());
+					bene.setValore_iniziale(lottoMagBulk.getCostoUnitario().setScale(2, RoundingMode.HALF_UP));
 					bene.setTi_commerciale_istituzionale(ordineAcqBulk.getTiAttivita());
 
 					Categoria_gruppo_inventHome catHome = (Categoria_gruppo_inventHome)getHome(userContext, Categoria_gruppo_inventBulk.class);
 					Categoria_gruppo_inventBulk cat = (Categoria_gruppo_inventBulk) catHome.findByPrimaryKey(bene.getMovimentiMag().getLottoMag().getBeneServizio().getCategoria_gruppo());
 
 					if (cat != null && cat.getFl_ammortamento()){
-						Tipo_ammortamentoHome tipo_ammortamentoHome = (Tipo_ammortamentoHome)getHome(userContext, Tipo_ammortamentoBulk.class);
 						Collection tiAmmortamenti = ((Tipo_ammortamentoHome)getHome(userContext, Tipo_ammortamentoBulk.class)).findTipiAmmortamentoFor(userContext, cat);
 						if (tiAmmortamenti != null && tiAmmortamenti.size() == 1){
 							Tipo_ammortamentoBulk tipo = (Tipo_ammortamentoBulk)tiAmmortamenti.iterator().next();
@@ -175,18 +180,72 @@ public class TransitoBeniOrdiniComponent extends CRUDComponent implements ICRUDM
 							bene.setFl_ammortamento(true);
 						}
 					}
-
 					bene.setToBeCreated();
-					creaConBulk(userContext, bene);
-
+					beneList.add(bene);
 				}
-				return null;
+
+				ImportoOrdine importo = getImportoTotaleOrdinePerMagazzino(userContext, movimentoCarico.getLottoMag().getOrdineAcqConsegna());
+				BigDecimal importoTotaleOrdine = importo.getPrezzoUnitario().setScale(2, RoundingMode.HALF_UP);
+
+				BigDecimal importoTotaleTransito = beneList.stream().map(Transito_beni_ordiniBulk::getValore_iniziale).reduce(BigDecimal.ZERO, BigDecimal::add);
+				BigDecimal importoDiff = importoTotaleOrdine.subtract(importoTotaleTransito);
+				if (importoDiff.compareTo(BigDecimal.ZERO)!=0) {
+					//scarico tutto sull'ultimo bene
+					Transito_beni_ordiniBulk lastBene = beneList.getLast();
+					lastBene.setValore_iniziale(lastBene.getValore_iniziale().add(importoDiff));
+				}
+				//Creo gli oggetti
+				for (Transito_beni_ordiniBulk bene:beneList)
+					creaConBulk(userContext, bene);
 			}
 		} catch (ComponentException | PersistencyException | IntrospectionException e) {
 			throw new ComponentException(e);
 		}
-		return null;
 	}
+
+	private ImportoOrdine getImportoTotaleOrdinePerMagazzino(UserContext userContext, OrdineAcqConsegnaBulk consegna) throws ComponentException {
+		try {
+			OrdineAcqComponentSession ordineComponent = Utility.createOrdineAcqComponentSession();
+			Fattura_passivaHome fatpasHome = (Fattura_passivaHome) getHome(userContext, Fattura_passivaBulk.class);
+
+			//Ricarico i figli dell'ordine se necessario
+			consegna.setOrdineAcqRiga((OrdineAcqRigaBulk) fatpasHome.loadIfNeededObject(consegna.getOrdineAcqRiga()));
+			OrdineAcqRigaBulk riga = consegna.getOrdineAcqRiga();
+			riga.setOrdineAcq((OrdineAcqBulk) fatpasHome.loadIfNeededObject(riga.getOrdineAcq()));
+			OrdineAcqBulk ordine = riga.getOrdineAcq();
+
+			ParametriCalcoloImportoOrdine parametri = new ParametriCalcoloImportoOrdine();
+			parametri.setIvaCommerciale(ordine.isCommerciale());
+			parametri.setCambio(ordine.getCambio());
+			parametri.setDivisa(ordine.getDivisa());
+			parametri.setDivisaRisultato(getEuro(userContext));
+			parametri.setPercProrata(ordine.getPercProrata());
+			parametri.setCoefacq(riga.getCoefConv());
+			parametri.setPrezzo(riga.getPrezzoUnitario());
+			parametri.setSconto1(riga.getSconto1());
+			parametri.setSconto2(riga.getSconto2());
+			parametri.setSconto3(riga.getSconto3());
+			parametri.setVoceIva(riga.getVoceIva());
+			parametri.setQtaOrd(consegna.getQuantita());
+			parametri.setArrAliIva(consegna.getArrAliIva());
+			parametri.setCalcolaInteroOrdine(Boolean.TRUE);
+			return ordineComponent.calcoloImportoOrdinePerMagazzino(userContext,parametri);
+		} catch (ComponentException | RemoteException e) {
+			throw new ComponentException(e);
+		}
+	}
+	private DivisaBulk getEuro(UserContext userContext) throws ComponentException {
+		try {
+			DivisaBulk divisaDefault = ((DivisaHome) getHome(userContext, DivisaBulk.class)).getDivisaDefault(userContext);
+			Optional.ofNullable(divisaDefault)
+					.map(DivisaBulk::getCd_divisa)
+					.orElseThrow(() -> new it.cnr.jada.comp.ApplicationException("Impossibile caricare la valuta di default! Prima di poter inserire un ordine, immettere tale valore."));
+			return divisaDefault;
+		} catch (jakarta.ejb.EJBException | PersistencyException e) {
+			throw handleException(e);
+		}
+	}
+
 	@Override
 	protected Query select(UserContext usercontext, CompoundFindClause compoundfindclause, OggettoBulk oggettobulk) throws ComponentException, PersistencyException {
 		if (compoundfindclause == null) {

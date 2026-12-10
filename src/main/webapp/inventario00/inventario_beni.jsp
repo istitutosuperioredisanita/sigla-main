@@ -53,7 +53,7 @@
                 </div>
             <% } %>
         </div>
-    <div>
+    </div>
     <%
        // Il BENE selezionato è un bene accessorio: NON viene visualizzato il tab UTILIZZATORI
        if (bene != null && bene.isBeneAccessorio()){
