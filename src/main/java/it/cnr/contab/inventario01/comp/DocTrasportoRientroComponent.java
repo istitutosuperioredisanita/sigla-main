@@ -897,7 +897,16 @@ public class DocTrasportoRientroComponent extends CRUDDetailComponent
                     EJBCommonServices.createEJB(
                             "CNRANAGRAF00_EJB_TerzoComponentSession",
                             TerzoComponentSession.class);
-            return sess.findTerziDipendentiByClause(userContext, terzo, clause);
+            SQLBuilder sql = sess.findTerziDipendentiByClause(userContext, terzo, clause);
+            // Solo i dipendenti della UO di contesto (assegnatario smartworking e incaricato al ritiro)
+            String cdUo = CNRUserContext.getCd_unita_organizzativa(userContext);
+            if (cdUo != null) {
+                // La UO del dipendente è su ANAGRAFICO
+                sql.addSQLClause("AND", "V_TERZO_CF_PI.CD_ANAG IN (SELECT A_UO.CD_ANAG FROM "
+                        + EJBCommonServices.getDefaultSchema() + "ANAGRAFICO A_UO"
+                        + " WHERE A_UO.CD_UNITA_ORGANIZZATIVA = '" + cdUo.replace("'", "''") + "')");
+            }
+            return sql;
         } catch (PersistencyException | IntrospectionException e) {
             throw new ComponentException(e);
         }
@@ -3070,6 +3079,7 @@ public class DocTrasportoRientroComponent extends CRUDDetailComponent
             DocTraspRientFirmaTestService testService = SpringUtil.getBean(DocTraspRientFirmaTestService.class);
             List<String> codiciFiscali;
             if (testService.isAttiva()) {
+                inviaEmailFirmatariRealiTest(userContext, doc);
                 codiciFiscali = testService.firmatariTest(getCodiceFiscaleUC(userContext, doc));
                 if (codiciFiscali == null)
                     throw new ApplicationException("Test firma: codice fiscale dello user context non trovato "
@@ -3768,5 +3778,38 @@ public class DocTrasportoRientroComponent extends CRUDDetailComponent
         }
 
         return bene.getCd_assegnatario();
+    }
+
+    /**
+     * Modalità test firma: i firmatari reali non firmano, ma i loro indirizzi email vengono
+     * comunicati allo user context/user fallback.
+     */
+    private void inviaEmailFirmatariRealiTest(UserContext userContext, Doc_trasporto_rientroBulk doc) {
+        try {
+            List<String> cfReali = getCodiciFiscaliFirmatari(userContext, doc);
+            List<String> emailReali = convertiCodiciFiscaliInEmail(cfReali);
+            String tipo = DocTraspRientUtil.descrizioneTipo(doc);
+
+            log.info("Test firma: firmatari reali del documento {} {}/{} (non usati in test): {}",
+                    tipo, doc.getEsercizio(), doc.getPgDocTrasportoRientro(), String.join(", ", emailReali));
+
+            StringBuilder corpo = new StringBuilder()
+                    .append("<p>Test firma: il documento di ").append(tipo)
+                    .append(" n. <b>").append(doc.getPgDocTrasportoRientro()).append("</b>")
+                    .append(" (esercizio ").append(doc.getEsercizio())
+                    .append(") &egrave; stato inviato in firma al firmatario di test (utente di contesto).</p>")
+                    .append("<p>Firmatari reali: </p><ul>");
+            for (String s : emailReali) {
+                corpo.append("<li>").append(s).append("</li>");
+            }
+            corpo.append("</ul>");
+
+            inviaNotifica(userContext, doc,
+                    "Test firma - firmatari reali documento " + tipo + " n. " + doc.getPgDocTrasportoRientro(),
+                    corpo.toString());
+        } catch (Exception e) {
+            log.warn("Test firma: impossibile determinare/inviare i firmatari reali del documento pg={}: {}",
+                    doc.getPgDocTrasportoRientro(), e.getMessage());
+        }
     }
 }

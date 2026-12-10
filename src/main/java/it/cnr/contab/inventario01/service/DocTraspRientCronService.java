@@ -25,6 +25,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 /**
@@ -41,6 +42,8 @@ public class DocTraspRientCronService implements InitializingBean {
 
     private static final int RETRY_MAX = 3;
     private static final int BATCH_SIZE = 50;
+    /** UUID dei rifiuti già notificati ma non ancora registrati sul documento. */
+    private final Set<String> rifiutiNotificati = ConcurrentHashMap.newKeySet();
     private static final String MOTIVO_RIFIUTO_DEFAULT = "Respinta da firma su HappySign";
     /** Utente usato se signature-flow.driver non è valorizzato. */
     private static final String UTENTE_SIGNATUREFLOW_DEFAULT = "SIGNATUREFLOW";
@@ -171,9 +174,26 @@ public class DocTraspRientCronService implements InitializingBean {
             String motivo = Optional.ofNullable(dettaglio.note())
                     .filter(note -> !note.isEmpty())
                     .orElse(MOTIVO_RIFIUTO_DEFAULT);
-            docTrasportoRientroComponentSession.aggiornaDocumentoRifiutato(userContext, doc, motivo);
-            logger.info("Doc T/R Service: documento pg={} RIFIUTATO motivo={}", doc.getPgDocTrasportoRientro(), motivo);
+            try {
+                docTrasportoRientroComponentSession.aggiornaDocumentoRifiutato(userContext, doc, motivo);
+                logger.info("Doc T/R Service: documento pg={} RIFIUTATO motivo={}", doc.getPgDocTrasportoRientro(), motivo);
+            } catch (Exception e) {
+                // Es. "risorsa occupata": il documento verrà aggiornato al prossimo giro, ma la mail
+                // di rifiuto va comunque inviata (una sola volta per UUID).
+                logger.error("Doc T/R Service: aggiornamento rifiuto fallito pg={}, invio comunque la notifica",
+                        doc.getPgDocTrasportoRientro(), e);
+                if (rifiutiNotificati.add(uuid)) {
+                    sendMail(userContext, doc,
+                            DocTraspRientUtil.oggettoNotificaRifiutato(doc),
+                            DocTraspRientUtil.testoNotificaRifiutato(doc, motivo));
+                }
+                return;
+            }
 
+            // Se la mail era già partita al tentativo fallito non la ripete
+            if (rifiutiNotificati.remove(uuid)) {
+                return;
+            }
             sendMail(userContext, doc,
                     DocTraspRientUtil.oggettoNotificaRifiutato(doc),
                     DocTraspRientUtil.testoNotificaRifiutato(doc, motivo));

@@ -101,12 +101,16 @@ function doStampaDocTraspRient() {
     <% if (bp.isDestinazioneVisible()) { %>
         <tr>
             <td><% bp.getController().writeFormLabel(out,"destinazione"); %></td>
-                <% bp.getController().writeFormInput(out, null, "destinazione", bp.isTestataEDettagliBloccati(), null, null); %>
+                <td colspan="3">
+                    <% bp.getController().writeFormInput(out, null, "destinazione", bp.isTestataEDettagliBloccati(), null, null); %>
+                </td>
         </tr>
 
         <tr>
             <td valign="top"><% bp.getController().writeFormLabel(out,"indirizzo"); %></td>
-                <% bp.getController().writeFormInput(out, null, "indirizzo", bp.isTestataEDettagliBloccati(), null, null); %>
+                <td colspan="3">
+                    <% bp.getController().writeFormInput(out, null, "indirizzo", bp.isTestataEDettagliBloccati(), null, null); %>
+                </td>
         </tr>
     <% } %>
 
@@ -126,7 +130,8 @@ function doStampaDocTraspRient() {
       <tr>
         <td><% bp.getController().writeFormLabel(out,"nominativoVettore"); %></td>
         <td colspan="3">
-            <% bp.getController().writeFormInput(out, null, "nominativoVettore", bp.isTestataEDettagliBloccati(), null, null); %>        </td>
+            <% bp.getController().writeFormInput(out, null, "nominativoVettore", bp.isTestataEDettagliBloccati(), null, null); %>
+        </td>
       </tr>
     <% } %>
 
@@ -134,7 +139,9 @@ function doStampaDocTraspRient() {
     <% if (bp.isNoteAbilitate()) { %>
       <tr>
         <td valign="top"><% bp.getController().writeFormLabel(out,"note"); %></td>
-            <% bp.getController().writeFormInput(out, null, "note", bp.isTestataEDettagliBloccati(), null, null); %>
+            <td colspan="3">
+                <% bp.getController().writeFormInput(out, null, "note", bp.isTestataEDettagliBloccati(), null, null); %>
+            </td>
       </tr>
     <% } %>
 

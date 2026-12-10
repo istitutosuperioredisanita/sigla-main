@@ -255,7 +255,30 @@ public abstract class CRUDTraspRientInventarioBP<
         }
         OggettoBulk result = super.initializeModelForEditAllegati(context, bulk);
         nascondiAllegatiAntecedentiPredisposizione(result);
+        nascondiFirmatoInAttesaDiFirma(result);
         return result;
+    }
+
+    /**
+     * Finché il documento è in attesa di firma tra gli allegati deve comparire
+     * solo il _DAFIRMARE; il _FIRMATO arriva solo a firma completata.
+     */
+    private void nascondiFirmatoInAttesaDiFirma(OggettoBulk bulk) {
+        if (!(bulk instanceof Doc_trasporto_rientroBulk)) {
+            return;
+        }
+        Doc_trasporto_rientroBulk doc = (Doc_trasporto_rientroBulk) bulk;
+        if (!doc.isInAttesaDiFirma() || doc.getArchivioAllegati() == null) {
+            return;
+        }
+        BulkList<AllegatoGenericoBulk> visibili = new BulkList<>();
+        for (AllegatoGenericoBulk a : doc.getArchivioAllegati()) {
+            if (a instanceof AllegatoDocTraspRientroBulk && ((AllegatoDocTraspRientroBulk) a).isAspectFirmato()) {
+                continue;
+            }
+            visibili.add(a);
+        }
+        doc.setArchivioAllegati(visibili);
     }
 
     /** Firma manuale, documento predisposto: mostra solo gli allegati aggiunti dopo la predisposizione. */
