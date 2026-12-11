@@ -2731,6 +2731,12 @@ public SQLBuilder selectModuloForPrintByClause (UserContext userContext,Stampa_e
 			}
 
 		}
+		if(dataMinInizioRapp == null || dataMaxFineRapp==null){
+			throw new ApplicationException("Attenzione, per l'anagrafica: "+progetto_anagraficoBulk.getAnagrafico().getNome()+" "+progetto_anagraficoBulk.getAnagrafico().getCognome()+" ci sono rapporti con date non impostate");
+		}
+		if(dataMinInizioRapp == null && dataMaxFineRapp==null){
+			throw new ApplicationException("Attenzione, per l'anagrafica: "+progetto_anagraficoBulk.getAnagrafico().getNome()+" "+progetto_anagraficoBulk.getAnagrafico().getCognome()+" non risultano rapporti");
+		}
 		// Se il dipendente non ha rapporti validi per il range di date selezionate
 		if(!(dataMinInizioRapp.compareTo(progetto_anagraficoBulk.getDataInizio()) <= 0 && dataMaxFineRapp.compareTo(progetto_anagraficoBulk.getDataFine()) >= 0))
 		{
