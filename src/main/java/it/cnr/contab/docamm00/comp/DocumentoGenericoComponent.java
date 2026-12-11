@@ -5112,8 +5112,8 @@ public class DocumentoGenericoComponent
 
             if ( !Optional.ofNullable(documentoGenerico.getLettera_pagamento_estero().getIban()).isPresent())
                 throw new it.cnr.jada.comp.ApplicationException("Attenzione il campo IBAN è obbligatorio ");
-            if(documentoGenerico.getLettera_pagamento_estero().getIban().length()>35){
-                throw new it.cnr.jada.comp.ApplicationException("Attenzione la lunghezza del campo IBAN supera i 35 caratteri previsti");
+            if(documentoGenerico.getLettera_pagamento_estero().getIban().length()>34){
+                throw new it.cnr.jada.comp.ApplicationException("Attenzione la lunghezza del campo IBAN supera i 34 caratteri previsti");
             }
 
             if ( !Optional.ofNullable(documentoGenerico.getLettera_pagamento_estero().getIndirizzo_swift()).isPresent())
