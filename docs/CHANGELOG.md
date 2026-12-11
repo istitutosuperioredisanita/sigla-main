@@ -1,3 +1,36 @@
+## Release 8.0.52  -- _December 11, 2026_ 
+**Changes**
+
+>**ANAGRAFICA PROGETTO - inserito controllo sull'esistenza del rapporto per l'anagrafica**
+>
+>[bb6d59578eda8b1](https://github.com/istitutosuperioredisanita/sigla-main/commit/bb6d59578eda8b1) tomada_valentina *December 11, 2026*
+
+>**PAGAMENTO ESTERO - nella compilazione del PDF in Vers 2 impostata autosize a tutti i campi**
+>
+>[9650e5c4db878b2](https://github.com/istitutosuperioredisanita/sigla-main/commit/9650e5c4db878b2) tomada_valentina *December 11, 2026*
+
+>**Gestione codice CUP e CIG anche su Datai Ordini Acquisto**
+>
+>[1969d10c94820c8](https://github.com/istitutosuperioredisanita/sigla-main/commit/1969d10c94820c8) csalvio *December 11, 2026*
+
+>**1. Rettificata l'anomalia relativa alla valorizzazione dei beni in inventario, al fine di garantire la corretta corrispondenza tra il valore complessivo dei beni acquistati e la scrittura contabile generata dall'ordine. La modifica tiene conto della differenza tra il valore risultante dal calcolo dei prezzi unitari e l'importo effettivamente fatturato, comprensivo di IVA indetraibile, adeguando i valori inventariali ai relativi arrotondamenti.**
+> * `2. Inseriti nuovi test per controllo punto precedente.`
+> * `3. Corretta intefaccia transito beni,`
+>
+>[a5b96a516055b47](https://github.com/istitutosuperioredisanita/sigla-main/commit/a5b96a516055b47) raffaele.pagano *December 11, 2026*
+
+>**1. Consentito al supervisore di visualizzare gli ordini di tutto l'ente accedendo dalla uo Ente (999.000).**
+> * `2. Consentito al supervisore di visualizzare i movimenti di magazzino e i beni inventariati associati direttamente dalla riga di consegna dell&#x27;ordine.`
+> * `3. Corretto movimento magazzino in caso riscontro a valore su riga consegna con più beni inventariati/in transito`
+> * `4. Fix varie`
+>
+>[08df5456ebbd4cd](https://github.com/istitutosuperioredisanita/sigla-main/commit/08df5456ebbd4cd) raffaele.pagano *December 11, 2026*
+
+>**Bumped version to 8.0.51**
+>
+>[23b2f7d4d7a3a59](https://github.com/istitutosuperioredisanita/sigla-main/commit/23b2f7d4d7a3a59) dirgensa *December 04, 2026*
+
+
 ## Release 8.0.51  -- _December 04, 2026_ 
 **Changes**
 
