@@ -255,7 +255,7 @@ public class RicezioneFatture implements it.cnr.contab.docamm00.ejb.RicezioneFat
                 ByteArrayOutputStream baos = new ByteArrayOutputStream();
                 Source xslDoc = null;
                 if (formatoTrasmissione.equals("FPA12")) {
-                    xslDoc = new StreamSource(this.getClass().getResourceAsStream("/it/cnr/contab/docamm00/bp/fatturapa_v1.2.1.xsl"));
+                    xslDoc = new StreamSource(this.getClass().getResourceAsStream("/it/cnr/contab/docamm00/bp/fatturapa_v1.2.4.xsl"));
                 } else if (formatoTrasmissione.equals("SDI11")) {
                     xslDoc = new StreamSource(this.getClass().getResourceAsStream("/it/cnr/contab/docamm00/bp/fatturapa_v1.1.xsl"));
                 } else {
