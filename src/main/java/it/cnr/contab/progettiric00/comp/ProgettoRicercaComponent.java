@@ -433,7 +433,7 @@ public ProgettoRicercaComponent() {
 				for (Progetto_piano_economicoBulk pianoeco : allPiano) {
 					if (pianoeco.getEsercizio_piano() != null && !pianoeco.getEsercizio_piano().equals(0))
 						if (pianoeco.getEsercizio_piano().compareTo(bulk.getAnnoInizioForPianoEconomico()) < 0 ||
-								pianoeco.getEsercizio_piano().compareTo(bulk.getAnnoFineOf()) > 0)
+							(pianoeco.getEsercizio_piano().compareTo(bulk.getAnnoFineOf()) > 0 && !presenteVoceBilancioConGiorniDiDeroga(pianoeco)))
 							throw new ApplicationException("Attenzione: E' stato inserito nel piano economico un anno non compatibile con la durata del progetto!");
 				}
 			}
@@ -457,6 +457,15 @@ public ProgettoRicercaComponent() {
                         optChiaveVoceMultipla.get().getTi_gestione(),
                         optChiaveVoceMultipla.get().getCd_elemento_voce());
 			return bulk;
+		}
+
+		private boolean presenteVoceBilancioConGiorniDiDeroga(Progetto_piano_economicoBulk pianoeco){
+			for(Ass_progetto_piaeco_voceBulk ass : pianoeco.getVociBilancioAssociate()){
+				if(ass.getElemento_voce().getGg_deroga_obbl_comp_prg_scad() >0){
+					return true;
+				}
+			}
+			return false;
 		}
 
 		protected java.math.BigDecimal getSequence(it.cnr.jada.UserContext userContext) throws it.cnr.jada.comp.ComponentException {
