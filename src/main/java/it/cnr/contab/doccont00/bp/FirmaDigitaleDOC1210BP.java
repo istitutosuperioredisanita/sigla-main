@@ -213,7 +213,7 @@ public class FirmaDigitaleDOC1210BP extends AbstractFirmaDigitaleDocContBP {
 			String valoreConto = datiContoSplit[i - 1];
 			for (int x = 0; x < valoreConto.length(); x++) {
 				char valore = valoreConto.charAt(x);
-				fields.add(valorizzaField(pdAcroForm, "COD CONTO ISS " + index, String.valueOf(valore), false));
+				fields.add(valorizzaField(pdAcroForm, "COD CONTO ISS " + index, String.valueOf(valore), true));
 				index++;
 			}
 		}
@@ -226,7 +226,7 @@ public class FirmaDigitaleDOC1210BP extends AbstractFirmaDigitaleDocContBP {
 		/* **************************   BENEFICIARIO   ********************************** */
 		for (int i = 0; i < lettera.getDivisa().length(); i++) {
 			char valoreDivisa = lettera.getDivisa().charAt(i);
-			fields.add(valorizzaField(pdAcroForm, "COD DIVISA BEN " + (i + 1), String.valueOf(valoreDivisa), false));
+			fields.add(valorizzaField(pdAcroForm, "COD DIVISA BEN " + (i + 1), String.valueOf(valoreDivisa), true));
 		}
 
 		DecimalFormat df = new DecimalFormat("#.00", new DecimalFormatSymbols(Locale.ENGLISH));
@@ -249,12 +249,12 @@ public class FirmaDigitaleDOC1210BP extends AbstractFirmaDigitaleDocContBP {
 			for (int x = 0; x < valoreImporto.length(); x++) {
 				char valore = valoreImporto.charAt(x);
 				if (i == 0) {
-					fields.add(valorizzaField(pdAcroForm, "IMPORTO BEN " + (x + 1), String.valueOf(valore), false));
+					fields.add(valorizzaField(pdAcroForm, "IMPORTO BEN " + (x + 1), String.valueOf(valore), true));
 				}
 				// SE CI SONO I DECIMALI
 				else {
 					if (x < 2) {
-						fields.add(valorizzaField(pdAcroForm, "IMPORTO DECIMAL BEN " + (x + 1), String.valueOf(valore), false));
+						fields.add(valorizzaField(pdAcroForm, "IMPORTO DECIMAL BEN " + (x + 1), String.valueOf(valore), true));
 					}
 				}
 
@@ -265,18 +265,18 @@ public class FirmaDigitaleDOC1210BP extends AbstractFirmaDigitaleDocContBP {
 		if(lettera.getCod_divisa_accr()!=null) {
             for (int i = 0; i < lettera.getCod_divisa_accr().length(); i++) {
                 char valoreDivisa = lettera.getCod_divisa_accr().charAt(i);
-                fields.add(valorizzaField(pdAcroForm, "COD DIVISA ACCR " + (i + 1), String.valueOf(valoreDivisa), false));
+                fields.add(valorizzaField(pdAcroForm, "COD DIVISA ACCR " + (i + 1), String.valueOf(valoreDivisa), true));
             }
         }
 
 		for (int i = 0; i < lettera.getIban().length(); i++) {
 			char valoreIban = lettera.getIban().charAt(i);
-			fields.add(valorizzaField(pdAcroForm, "IBAN BEN " + (i + 1), String.valueOf(valoreIban), false));
+			fields.add(valorizzaField(pdAcroForm, "IBAN BEN " + (i + 1), String.valueOf(valoreIban), true));
 		}
 		if(lettera.getIndirizzo_swift() != null) {
             for (int i = 0; i < lettera.getIndirizzo_swift().length(); i++) {
                 char valoreIndirizzoSw = lettera.getIndirizzo_swift().charAt(i);
-                fields.add(valorizzaField(pdAcroForm, "BIC/SWIFT BEN " + (i + 1), String.valueOf(valoreIndirizzoSw), false));
+                fields.add(valorizzaField(pdAcroForm, "BIC/SWIFT BEN " + (i + 1), String.valueOf(valoreIndirizzoSw), true));
             }
         }
 		if(lettera.getIndirizzo()!=null) {
@@ -285,7 +285,7 @@ public class FirmaDigitaleDOC1210BP extends AbstractFirmaDigitaleDocContBP {
 		if(lettera.getCod_aba_routing() !=null) {
 			for (int i = 0; i < lettera.getCod_aba_routing().length(); i++) {
 				char valoreAbaRout = lettera.getCod_aba_routing().charAt(i);
-				fields.add(valorizzaField(pdAcroForm, "ABA RUOT " + (i + 1), String.valueOf(valoreAbaRout), false));
+				fields.add(valorizzaField(pdAcroForm, "ABA RUOT " + (i + 1), String.valueOf(valoreAbaRout), true));
 			}
 		}
 		if(lettera.getBanca_aba_routing()!=null){
@@ -294,7 +294,7 @@ public class FirmaDigitaleDOC1210BP extends AbstractFirmaDigitaleDocContBP {
 		if(lettera.getCod_swift_tramite()!=null) {
 			for (int i = 0; i < lettera.getCod_swift_tramite().length(); i++) {
 				char valoreSwiftTram= lettera.getCod_swift_tramite().charAt(i);
-				fields.add(valorizzaField(pdAcroForm, "SWIFT TRAM " + (i + 1), String.valueOf(valoreSwiftTram), false));
+				fields.add(valorizzaField(pdAcroForm, "SWIFT TRAM " + (i + 1), String.valueOf(valoreSwiftTram), true));
 			}
 		}
 		if(lettera.getBanca_tramite()!=null){
@@ -303,13 +303,13 @@ public class FirmaDigitaleDOC1210BP extends AbstractFirmaDigitaleDocContBP {
 		if(lettera.getNotice_agreed()!=null) {
 			for (int i = 0; i < lettera.getNotice_agreed().length(); i++) {
 				char valoreNotice= lettera.getNotice_agreed().charAt(i);
-				fields.add(valorizzaField(pdAcroForm, "NOTICE AGREED " + (i + 1), String.valueOf(valoreNotice), false));
+				fields.add(valorizzaField(pdAcroForm, "NOTICE AGREED " + (i + 1), String.valueOf(valoreNotice), true));
 			}
 		}
 		if(lettera.getPurpose_pay()!=null) {
 			for (int i = 0; i < lettera.getPurpose_pay().length(); i++) {
 				char valorePurPay= lettera.getPurpose_pay().charAt(i);
-				fields.add(valorizzaField(pdAcroForm, "PUR OF PAY " + (i + 1), String.valueOf(valorePurPay), false));
+				fields.add(valorizzaField(pdAcroForm, "PUR OF PAY " + (i + 1), String.valueOf(valorePurPay), true));
 			}
 		}
 		if (lettera.getIstruzioni_speciali_1() != null) {
@@ -369,31 +369,31 @@ public class FirmaDigitaleDOC1210BP extends AbstractFirmaDigitaleDocContBP {
 			for (int i = 0; i < causaleSplit.length; i++) {
 				causaleConcat = causaleConcat + causaleSplit[i] + " ";
 				if (causaleConcat.length() >= 70 && !primaRigaCompletata) {
-					fields.add(valorizzaField(pdAcroForm, "CAUSALE 1", causaleConcat, false));
+					fields.add(valorizzaField(pdAcroForm, "CAUSALE 1", causaleConcat, true));
 					causaleConcat = "";
 					primaRigaCompletata = true;
 				}
 			}
-			fields.add(valorizzaField(pdAcroForm, "CAUSALE 2", causaleConcat, false));
+			fields.add(valorizzaField(pdAcroForm, "CAUSALE 2", causaleConcat, true));
 		} else {
-			fields.add(valorizzaField(pdAcroForm, "CAUSALE 1", lettera.getMotivo_pag(), false));
+			fields.add(valorizzaField(pdAcroForm, "CAUSALE 1", lettera.getMotivo_pag(), true));
 		}
 		String dataString = new SimpleDateFormat("dd/MM/yyyy").format(lettera.getDt_registrazione());
 		String[] dataSplit = dataString.split("/");
 		// GESTIONE GIORNO
 		for (int i = 0; i < dataSplit[0].length(); i++) {
 			char valoreGiorno = dataSplit[0].charAt(i);
-			fields.add(valorizzaField(pdAcroForm, "DATA GG " + (i + 1), String.valueOf(valoreGiorno), false));
+			fields.add(valorizzaField(pdAcroForm, "DATA GG " + (i + 1), String.valueOf(valoreGiorno), true));
 		}
 		// GESTIONE MESE
 		for (int i = 0; i < dataSplit[1].length(); i++) {
 			char valoreMese = dataSplit[1].charAt(i);
-			fields.add(valorizzaField(pdAcroForm, "DATA MM " + (i + 1), String.valueOf(valoreMese), false));
+			fields.add(valorizzaField(pdAcroForm, "DATA MM " + (i + 1), String.valueOf(valoreMese), true));
 		}
 		// GESTIONE ANNO
 		for (int i = 2, x = 0; i < dataSplit[2].length(); i++, x++) {
 			char valoreAnno = dataSplit[2].charAt(i);
-			fields.add(valorizzaField(pdAcroForm, "DATA AA " + (x + 1), String.valueOf(valoreAnno), false));
+			fields.add(valorizzaField(pdAcroForm, "DATA AA " + (x + 1), String.valueOf(valoreAnno), true));
 		}
 
 
