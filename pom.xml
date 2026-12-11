@@ -37,7 +37,7 @@
         <sonar.skip>true</sonar.skip>
         <siopeplus.version>2.1.0</siopeplus.version>
         <version.sdi.fatturapa>1.0.2</version.sdi.fatturapa>
-        <version.sigla-ws.client>1.0.2</version.sigla-ws.client>
+        <version.sigla-ws.client>1.0.3-SNAPSHOT</version.sigla-ws.client>
         <spring.version>7.0.2</spring.version>
         <jada.version>8.0.12</jada.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

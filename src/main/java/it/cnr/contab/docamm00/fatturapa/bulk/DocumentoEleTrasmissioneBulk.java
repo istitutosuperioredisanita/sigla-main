@@ -49,7 +49,9 @@ public class DocumentoEleTrasmissioneBulk extends DocumentoEleTrasmissioneBase {
 		regimefiscaleKeys.put(RegimeFiscaleType.RF_16.name(),RegimeFiscaleType.RF_16.value()+" - IVA per cassa P.A. (art. 6, c.5, D.P.R. 633/1972)");
 		regimefiscaleKeys.put(RegimeFiscaleType.RF_17.name(),RegimeFiscaleType.RF_17.value()+" - IVA per cassa (art. 32-bis, D.L. 83/2012)");
 		regimefiscaleKeys.put(RegimeFiscaleType.RF_18.name(),RegimeFiscaleType.RF_18.value()+" - Altro");
-		regimefiscaleKeys.put(RegimeFiscaleType.RF_19.name(),RegimeFiscaleType.RF_19.value()+" - Regime forfettario (art. 1 c. 54- 89 L. 190/2014)");	
+		regimefiscaleKeys.put(RegimeFiscaleType.RF_19.name(),RegimeFiscaleType.RF_19.value()+" - Regime forfettario (art. 1 c. 54- 89 L. 190/2014)");
+		regimefiscaleKeys.put(RegimeFiscaleType.RF_20.name(),RegimeFiscaleType.RF_20.value()+" - Regime transfrontaliero di Franchigia IVA (Direttiva UE 2020/285)");
+		regimefiscaleKeys.put(RegimeFiscaleType.RF_21.name(),RegimeFiscaleType.RF_21.value()+" - RRegime forfetario di cui all’art. 86 del Decreto Legislativo n. 117 del 3 luglio 2017");
 	}
 	private BulkList<DocumentoEleTestataBulk> docEleTestataColl = new BulkList<DocumentoEleTestataBulk>();
 	
