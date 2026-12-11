@@ -1256,14 +1256,27 @@ public void setUnita_organizzativa(it.cnr.contab.config00.sto.bulk.Unita_organiz
 			});
 
 		this.getAllDetailsProgettoPianoEconomico().stream()
-			.filter(progetto_piano_economicoBulk -> Optional.ofNullable(progetto_piano_economicoBulk.getEsercizio_piano()).isPresent())
-			.filter(el->el.getEsercizio_piano().compareTo(this.getAnnoFineOf())>0)
-			.map(Progetto_piano_economicoBulk::getEsercizio_piano)
-			.max(Comparator.comparing(Integer::valueOf))
-			.ifPresent(annoMax->{
-				throw new ApplicationRuntimeException("Non è possibile indicare una data di fine/proroga con anno inferiore al "+annoMax+
-						" per il quale risulta già caricato un piano economico.");
-		});
+				.filter(el -> el.getEsercizio_piano() != null)
+				.filter(el -> el.getEsercizio_piano().compareTo(this.getAnnoFineOf()) > 0)
+				.filter(el -> el.getVociBilancioAssociate() == null ||
+						el.getVociBilancioAssociate().isEmpty() ||
+						!el.getVociBilancioAssociate().stream()
+								.allMatch(voce ->
+										voce.getElemento_voce() != null &&
+												voce.getElemento_voce().getGg_deroga_obbl_comp_prg_scad() != null &&
+												voce.getElemento_voce().getGg_deroga_obbl_comp_prg_scad() > 0
+								)
+				)
+				.map(Progetto_piano_economicoBulk::getEsercizio_piano)
+				.max(Integer::compareTo)
+				.ifPresent(annoMax -> {
+					throw new ApplicationRuntimeException(
+							"Non è possibile indicare una data di fine/proroga con anno inferiore al "
+									+ annoMax +
+									" per il quale risulta già caricato un piano economico."
+					);
+				});
+
 	}
 	
 	public BulkList<Pdg_moduloBulk> getPdgModuli() {
