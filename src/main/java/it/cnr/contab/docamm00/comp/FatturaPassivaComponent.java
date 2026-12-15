@@ -3614,29 +3614,20 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                             inventario = (Inventario_beniBulk) inventario_beniHome.findByPrimaryKey(new Inventario_beniBulk(v_fatt_ordine_detBulk.getNrInventario(),
                                     v_fatt_ordine_detBulk.getPgInventario(),
                                     v_fatt_ordine_detBulk.getProgressivo()));
-                            inventario= ( Inventario_beniBulk) inventario_beniComponent.inizializzaBulkPerModifica(userContext,inventario);
+                            OggettoBulk bulk=inventario_beniComponent.inizializzaBulkPerModifica(userContext, inventario);
 
-                        } catch (PersistencyException e) {
-                            throw new RuntimeException(e);
-                        } catch (ComponentException e) {
-                            throw new RuntimeException(e);
-                        } catch (RemoteException e) {
-                            throw new RuntimeException(e);
+                            if (bulk instanceof ROWrapper){
+                                inventario = (Inventario_beniBulk)((ROWrapper)bulk).getBulk();
+                            } else {
+                                inventario = (Inventario_beniBulk)bulk;
+                            }
+                        } catch (PersistencyException|ComponentException | RemoteException e){
+                            handleException(e);
                         }
+
                         inventario.setValore_unitario(importoUnitario);
                         beneList.add(inventario);
                         if (inventario.getValore_iniziale().compareTo(importoUnitario) != 0) {
-                            try {
-
-                                OggettoBulk bulk=inventario_beniComponent.inizializzaBulkPerModifica(userContext, inventario);
-
-                                if (bulk instanceof ROWrapper){
-                                    inventario = (Inventario_beniBulk)((ROWrapper)bulk).getBulk();
-                                } else {
-                                    inventario = (Inventario_beniBulk)bulk;
-                                }
-                                inventario.setValore_unitario(importoUnitario);
-
                                 // da verificare con la gestione dei beni annullati nel transito
                                 // Il valore unitario viene utilizzato per valorizzare il valore_iniziale del bene
                                 // Quindi calcolo la differenza aggiorno il valore Imponibile_ammortamento con la differenza
@@ -3646,11 +3637,6 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                                         .subtract(diff));
 
                                 inventario.setToBeUpdated();
-
-                            } catch (ComponentException | RemoteException e) {
-                                handleException(e);
-                            }
-
                         }
 
                         if (Optional.ofNullable(v_fatt_ordine_detBulk.getPgRigaAss()).isEmpty()) {
