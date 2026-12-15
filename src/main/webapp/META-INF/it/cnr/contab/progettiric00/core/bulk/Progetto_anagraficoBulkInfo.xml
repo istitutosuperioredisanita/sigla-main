@@ -26,6 +26,20 @@
 			enabledOnSearch="true"
 			inputType="TEXT"
 			label="Nominativo" />
+	<fieldProperty
+			name="cognome"
+			property="cognome"
+			inputSize="30"
+			enabledOnSearch="true"
+			inputType="TEXT"
+			label="Cognome" />
+	<fieldProperty
+			name="nome"
+			property="nome"
+			inputSize="30"
+			enabledOnSearch="true"
+			inputType="TEXT"
+			label="Nome" />
 
 
 
@@ -139,8 +153,6 @@
 				name="dataFine" />
 		<columnFieldProperty
 				name="fl_tempo_ind"/>
-
-
 	</columnSet>
 
 	<columnSet
@@ -155,7 +167,16 @@
 				name="dataFine" />
 		<columnFieldProperty
 				name="fl_tempo_ind"/>
-
-
 	</columnSet>
+
+	<findFieldProperty
+			name="cognome" />
+	<findFieldProperty
+			name="nome" />
+	<findFieldProperty
+			name="dataInizio" />
+	<findFieldProperty
+			name="dataFine" />
+	<findFieldProperty
+			name="fl_tempo_ind"/>
 </bulkInfo>

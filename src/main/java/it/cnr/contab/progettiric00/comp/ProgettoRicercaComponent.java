@@ -2709,7 +2709,7 @@ public SQLBuilder selectModuloForPrintByClause (UserContext userContext,Stampa_e
 				throw new ApplicationException("Impostare per l'Anagrafica la data fine nel progetto");
 			}
 
-			if(!progetto_anagraficoBulk.isFl_tempo_ind() && progetto_anagraficoBulk.getImporto()==null){
+			if(!progetto_anagraficoBulk.getFl_tempo_ind() && progetto_anagraficoBulk.getImporto()==null){
 				throw new ApplicationException("Impostare l'importo se anagrafica non è a tempo indeterminato");
 			}
 			controllaSedipendenteConRapportoValidoPerProgetto( uc,progetto_anagraficoBulk,bulk.getOtherField());

@@ -930,7 +930,7 @@ public class CRUDProgettoAction extends CRUDAbstractProgettoAction {
 		ProgettoBulk model=(ProgettoBulk)bp.getModel();
 		fillModel(actioncontext);
 		Progetto_anagraficoBulk riga = (Progetto_anagraficoBulk) bp.getCrudProgetto_anagrafico().getModel();
-		if(riga.isFl_tempo_ind()){
+		if(riga.getFl_tempo_ind()){
 			riga.setImporto(null);
 		}
 		return actioncontext.findDefaultForward();

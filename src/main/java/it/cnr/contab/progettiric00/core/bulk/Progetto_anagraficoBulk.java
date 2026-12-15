@@ -57,10 +57,21 @@ public class Progetto_anagraficoBulk extends Progetto_anagraficoBase {
 		if ( getAnagrafico() != null && getAnagrafico() != null &&
 				getAnagrafico().getCognome()!=null )
 			return getAnagrafico().getCognome() + " " + getAnagrafico().getNome();
-		return "";
+		return null;
+	}
+	public java.lang.String getCognome() {
+		if ( getAnagrafico() != null  &&getAnagrafico().getCognome()!=null )
+			return getAnagrafico().getCognome();
+		return null;
+	}
+	public java.lang.String getNome() {
+		if ( getAnagrafico() != null  &&getAnagrafico().getNome()!=null )
+			return getAnagrafico().getNome();
+		return null;
 	}
 
+
 	public boolean isROImporto(){
-		return isFl_tempo_ind();
+		return getFl_tempo_ind();
 	}
 }
