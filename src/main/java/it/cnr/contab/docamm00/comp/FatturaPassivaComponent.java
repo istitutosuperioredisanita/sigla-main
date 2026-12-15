@@ -468,8 +468,11 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
         if (fattura_passiva.isDaOrdini()) {
             try {
                 aggiornaDatiInventario(userContext,fattura_passiva);
+            } catch (ApplicationException e) {
+                throw e;
             } catch (Exception e) {
-                throw new RuntimeException(e);}
+                throw new RuntimeException(e);
+            }
         } else {
             if (fattura_passiva != null && fattura_passiva instanceof Nota_di_creditoBulk) {
                 CarichiInventarioTable carichiInventarioHash = fattura_passiva.getCarichiInventarioHash();
@@ -3611,22 +3614,20 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                             inventario = (Inventario_beniBulk) inventario_beniHome.findByPrimaryKey(new Inventario_beniBulk(v_fatt_ordine_detBulk.getNrInventario(),
                                     v_fatt_ordine_detBulk.getPgInventario(),
                                     v_fatt_ordine_detBulk.getProgressivo()));
-                        } catch (PersistencyException e) {
-                            throw new RuntimeException(e);
+                            OggettoBulk bulk=inventario_beniComponent.inizializzaBulkPerModifica(userContext, inventario);
+
+                            if (bulk instanceof ROWrapper){
+                                inventario = (Inventario_beniBulk)((ROWrapper)bulk).getBulk();
+                            } else {
+                                inventario = (Inventario_beniBulk)bulk;
+                            }
+                        } catch (PersistencyException|ComponentException | RemoteException e){
+                            handleException(e);
                         }
 
+                        inventario.setValore_unitario(importoUnitario);
+                        beneList.add(inventario);
                         if (inventario.getValore_iniziale().compareTo(importoUnitario) != 0) {
-                            try {
-
-                                OggettoBulk bulk=inventario_beniComponent.inizializzaBulkPerModifica(userContext, inventario);
-
-                                if (bulk instanceof ROWrapper){
-                                    inventario = (Inventario_beniBulk)((ROWrapper)bulk).getBulk();
-                                } else {
-                                    inventario = (Inventario_beniBulk)bulk;
-                                }
-                                inventario.setValore_unitario(importoUnitario);
-
                                 // da verificare con la gestione dei beni annullati nel transito
                                 // Il valore unitario viene utilizzato per valorizzare il valore_iniziale del bene
                                 // Quindi calcolo la differenza aggiorno il valore Imponibile_ammortamento con la differenza
@@ -3636,11 +3637,6 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                                         .subtract(diff));
 
                                 inventario.setToBeUpdated();
-                                beneList.add(inventario);
-                            } catch (ComponentException | RemoteException e) {
-                                handleException(e);
-                            }
-
                         }
 
                         if (Optional.ofNullable(v_fatt_ordine_detBulk.getPgRigaAss()).isEmpty()) {
@@ -3693,9 +3689,9 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                     BigDecimal importoTotaleTransito = listBeniTransito.stream().map(Transito_beni_ordiniBulk::getValore_iniziale).reduce(BigDecimal.ZERO, BigDecimal::add);
                     BigDecimal importoDiff = importoTotale.subtract(importoTotaleInventario).subtract(importoTotaleTransito);
 
-                    if (importoDiff.compareTo(BigDecimal.ZERO)!=0) {
-                        if (importoDiff.abs().compareTo(BigDecimal.valueOf(0.1))>0)
-                            throw new ComponentException("Errore allineamento inventario/scruittura economica, La differenza risulta essere superiore al limite stabilito di 0,10. Segnalare anomalia!");
+                    if (importoDiff.compareTo(BigDecimal.ZERO) != 0) {
+                        if (importoDiff.abs().compareTo(BigDecimal.valueOf(0.1)) > 0)
+                            throw new ApplicationException("Errore allineamento inventario/scruittura economica, La differenza risulta essere superiore al limite stabilito di 0,10. Segnalare anomalia!");
                         //scarico tutto sull'ultimo bene
                         if (!listBeniTransito.isEmpty()) {
                             Transito_beni_ordiniBulk lastBeneTransito = listBeniTransito.getLast();
@@ -3710,10 +3706,12 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                         }
                     }
                     //Aggiorno gli oggetti
-                    for (Inventario_beniBulk inventario_beniBulk:listBeniInventario)
+                    for (Inventario_beniBulk inventario_beniBulk : listBeniInventario)
                         inventario_beniComponent.modificaConBulk(userContext, inventario_beniBulk);
-                    for (Transito_beni_ordiniBulk transito_beni_ordiniBulk:listBeniTransito)
+                    for (Transito_beni_ordiniBulk transito_beni_ordiniBulk : listBeniTransito)
                         transito_beni_ordiniHome.update(transito_beni_ordiniBulk, userContext);
+                }catch ( ApplicationException e){
+                    throw e;
                 } catch (ComponentException | PersistencyException | RemoteException e) {
                     throw new RuntimeException(e);
                 }
