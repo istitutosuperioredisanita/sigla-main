@@ -1,3 +1,19 @@
+## Release 8.0.53  -- _December 15, 2026_ 
+**Changes**
+
+>**Eliminato inizializzaBulkPerModifica da if (inventario.getValore_iniziale().compareTo(importoUnitario) != 0)**
+>
+>[4477aa9deefb696](https://github.com/istitutosuperioredisanita/sigla-main/commit/4477aa9deefb696) csalvio *December 15, 2026*
+
+>**Fix issue sul controllo tra il valore del bene da fattura e i beni in invetario o transito**
+>
+>[5143b5e5ad2d2d3](https://github.com/istitutosuperioredisanita/sigla-main/commit/5143b5e5ad2d2d3) csalvio *December 15, 2026*
+
+>**Bumped version to 8.0.52**
+>
+>[b2661066a8fa624](https://github.com/istitutosuperioredisanita/sigla-main/commit/b2661066a8fa624) dirgensa *December 11, 2026*
+
+
 ## Release 8.0.52  -- _December 11, 2026_ 
 **Changes**
 
