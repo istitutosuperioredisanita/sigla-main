@@ -862,7 +862,8 @@ public OggettoBulk modificaConBulk (UserContext aUC,OggettoBulk bulk)
 
 		if (bene.getAccessori().size()>0)
 			aggiornaBeniAccessoriFor(aUC, bene);
-		
+	} catch (ApplicationException t1){
+		throw t1;
 	} catch (Throwable t1){
 		throw new ComponentException (t1);
 	}
