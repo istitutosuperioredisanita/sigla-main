@@ -1252,6 +1252,18 @@ public class ProgettoHome extends BulkHome {
 
 	}
 
+	/**
+	 * Restituisce il progetto (fase non definita) con il codice indicato nell'esercizio.
+	 * Utilizzato dai servizi REST del cruscotto per verificare la UO di appartenenza del progetto.
+	 */
+	public List<ProgettoBulk> findProgettoByCodice(UserContext userContext, Integer esercizio, String cdProgetto) throws PersistencyException {
+		SQLBuilder sql = createSQLBuilder();
+		sql.addSQLClause(FindClause.AND, "ESERCIZIO", SQLBuilder.EQUALS, esercizio);
+		sql.addSQLClause(FindClause.AND, "CD_PROGETTO", SQLBuilder.EQUALS, cdProgetto);
+		sql.addSQLClause(FindClause.AND, "TIPO_FASE", SQLBuilder.EQUALS, ProgettoBulk.TIPO_FASE_NON_DEFINITA);
+		return fetchAll(sql);
+	}
+
 	public List<ProgettoBulk> findFondiFunzionamentoUO(UserContext userContext, Integer esercizio, String cdUnitaOrganizzativa, String voce) throws ComponentException, PersistencyException {
 		final Configurazione_cnrBulk configurazioneCnrBulk = new Configurazione_cnrBulk(
 				"FONDI_FUNZIONAMENTO",

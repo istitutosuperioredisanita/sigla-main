@@ -796,41 +796,28 @@ protected Query select(UserContext userContext,CompoundFindClause clauses,Oggett
 						List<Inventario_beniBulk> listaInventario=invHome.findByTransito(transito_beni_ordiniBulk);
 						if (listaInventario != null){
 							getHomeCache(userContext).fetchAll(userContext);
-							for(Inventario_beniBulk bene:listaInventario){
+							for (Inventario_beniBulk bene:listaInventario) {
 								bene = (Inventario_beniBulk)inventario_beniComponent.inizializzaBulkPerModifica(userContext, bene);
-								BigDecimal importoUnitarioFattura = fatturaPassivaComponent.calcoloImportoUnitario(userContext, fatturaOrd).setScale(2, RoundingMode.HALF_UP);
-								/*da verificare */
-								if (bene.getValore_iniziale().compareTo(importoUnitarioFattura) != 0) {
-									bene.setValore_unitario(importoUnitarioFattura);
-									BigDecimal diff = bene.getValore_iniziale().subtract(importoUnitarioFattura);
-									// e la aggiungo/sottraggo al valore da ammortizzare
-									bene.setImponibile_ammortamento(bene.getImponibile_ammortamento()
-											.subtract(diff));
-									bene.setToBeUpdated();
-									inventario_beniComponent.modificaConBulk(userContext, bene);
-								}
-								try {
-									Ass_inv_bene_fatturaBulk ass = new Ass_inv_bene_fatturaBulk();
-									ass.setRiga_fatt_pass((Fattura_passiva_rigaIBulk) fatturaOrd.getFatturaPassivaRiga());
-									ass.setInventario(bene.getInventario());
-									ass.setTest_buono(dettaglio.getBuono_cs());
-									ass.setNr_inventario(bene.getNr_inventario());
-									ass.setPerAumentoValore(Boolean.FALSE);
-									ass.setProgressivo(bene.getProgressivo());
-									BuonoCaricoScaricoComponentSession h = EJBCommonServices.createEJB(
-											"CNRINVENTARIO01_EJB_BuonoCaricoScaricoComponentSession",
-											BuonoCaricoScaricoComponentSession.class);
-									ass.setPg_riga(h.findMaxAssociazione(userContext, ass));
-									ass.setToBeCreated();
-									super.creaConBulk(userContext, ass);
-								} catch (ComponentException | RemoteException e) {
-									handleException(e);
-								}
+
+								Ass_inv_bene_fatturaBulk ass = new Ass_inv_bene_fatturaBulk();
+								ass.setRiga_fatt_pass((Fattura_passiva_rigaIBulk) fatturaOrd.getFatturaPassivaRiga());
+								ass.setInventario(bene.getInventario());
+								ass.setTest_buono(dettaglio.getBuono_cs());
+								ass.setNr_inventario(bene.getNr_inventario());
+								ass.setPerAumentoValore(Boolean.FALSE);
+								ass.setProgressivo(bene.getProgressivo());
+
+								BuonoCaricoScaricoComponentSession h = EJBCommonServices.createEJB(
+										"CNRINVENTARIO01_EJB_BuonoCaricoScaricoComponentSession",
+										BuonoCaricoScaricoComponentSession.class);
+								ass.setPg_riga(h.findMaxAssociazione(userContext, ass));
+								ass.setToBeCreated();
+								super.creaConBulk(userContext, ass);
 							}
-						}else{
+						} else{
 							throw new ComponentException();
 						}
-					} catch (PersistencyException | RemoteException | IntrospectionException e) {
+					} catch (PersistencyException | RemoteException e) {
 						throw new ComponentException(e);
 					}
 

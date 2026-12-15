@@ -20,7 +20,9 @@ package it.cnr.contab.web.rest.resource.doccont;
 import it.cnr.contab.doccont00.core.bulk.ConsIndicatorePagamentiBulk;
 import it.cnr.contab.utenze00.bp.CNRUserContext;
 import it.cnr.contab.web.rest.exception.RestException;
+import it.cnr.contab.web.rest.config.SIGLARoles;
 import it.cnr.contab.web.rest.local.doccont.IndicatorePagamentiLocal;
+import it.cnr.contab.web.rest.resource.util.ResponsabileUOHelper;
 import it.cnr.jada.ejb.CRUDComponentSession;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -53,10 +55,12 @@ public class IndicatorePagamentiResource implements IndicatorePagamentiLocal {
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         final ConsIndicatorePagamentiBulk consIndicatorePagamentiBulk = new ConsIndicatorePagamentiBulk();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.INDICEPAGAMENTI, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, uo);
 
         try {
             List<ConsIndicatorePagamentiBulk> dati =
-                    crudComponentSession.find(userContext, ConsIndicatorePagamentiBulk.class, "findRiepilogo", userContext, consIndicatorePagamentiBulk, esercizio, uo);
+                    crudComponentSession.find(userContext, ConsIndicatorePagamentiBulk.class, "findRiepilogo", userContext, consIndicatorePagamentiBulk, esercizio, uoFiltro);
             LOGGER.debug("Fine REST per riepilogo indicatore pagamenti.");
             return Response.ok(dati
                     .stream()

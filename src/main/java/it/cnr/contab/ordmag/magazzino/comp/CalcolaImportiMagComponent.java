@@ -18,8 +18,14 @@ public class CalcolaImportiMagComponent extends CRUDComponent {
 
     public ImportoOrdine calcoloImportoPerMagazzino(ParametriCalcoloImportoOrdine parametri) throws ApplicationException {
         BigDecimal imponibile = calcoloImponibile(parametri);
-        imponibile = imponibile.divide(parametri.getQtaOrd());
-        BigDecimal arrotondamento = Utility.nvl(parametri.getArrAliIva()).divide(parametri.getQtaOrd());
+        BigDecimal arrotondamento = Utility.nvl(parametri.getArrAliIva());
+        if (!parametri.getCalcolaInteroOrdine()) {
+            imponibile = imponibile.divide(parametri.getQtaOrd());
+            arrotondamento = arrotondamento.divide(parametri.getQtaOrd());
+        } else {//Nel calcolo del valore totale ordine l'arrotondamento è a decimali
+            imponibile = imponibile.setScale(2, RoundingMode.HALF_UP);
+            arrotondamento = arrotondamento.setScale(2, RoundingMode.HALF_UP);
+        }
         BigDecimal arrAliIva = arrotondamento;
 
         Voce_ivaBulk voceIva = null;

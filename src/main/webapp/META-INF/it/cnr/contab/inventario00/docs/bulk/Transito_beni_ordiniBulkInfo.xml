@@ -42,6 +42,16 @@
 			nullable="false"
 			label="pgMovimento" />
 	<fieldProperty
+			name="findUnitaOperativa"
+			property="movimentiMag.unitaOperativaOrd"
+			inputType="searchtool"
+			formName="searchtool"
+			caseSensitiveSearch="false"
+			enabledOnInsert = "false"
+			enabledOnEdit = "false"
+			enabledOnSearch="true"
+			label="Unità Operativa" />
+	<fieldProperty
 		name="cdUnitaOperativa"
 		property="movimentiMag.unitaOperativaOrd.cdUnitaOperativa"
 		maxLength="15"
@@ -63,6 +73,14 @@
 			enabledOnInsert = "false"
 			enabledOnEdit = "false"
 			enabledOnSearch="false"/>
+	<fieldProperty
+			name="find_terzo"
+			property="movimentiMag.lottoMag.ordineAcqConsegna.ordineAcqRiga.ordineAcq.fornitore"
+			inputType="SEARCHTOOL"
+			formName="searchtool"
+			label="Terzo"
+			enabledOnSearch="true"
+			enabledOnEdit="false"  />
 	<fieldProperty
 			name="cdTerzo"
 			property="movimentiMag.lottoMag.ordineAcqConsegna.ordineAcqRiga.ordineAcq.cdTerzo"
@@ -395,6 +413,16 @@
 	/*****************************************************
 	* Riferimento all'oggetto complesso categoria_Bene **/
 	<fieldProperty
+		name="find_categoria_bene"
+		property="movimentiMag.lottoMag.ordineAcqConsegna.ordineAcqRiga.beneServizio.categoria_gruppo"
+		inputType="SEARCHTOOL"
+		formName="searchtool"
+		label="Categoria"
+		enabledOnInsert="false"
+		enabledOnEdit="false"
+		enabledOnSearch="true"
+	/>
+	<fieldProperty
 		name="cd_categoria_bene"
 		property="movimentiMag.lottoMag.ordineAcqConsegna.ordineAcqRiga.beneServizio.categoria_gruppo.cd_categoria_gruppo"
 		maxLength="10"
@@ -438,6 +466,7 @@
 		keysProperty="ti_istituzionale_commercialeKeys"
 		readonlyProperty="notAbledToModifyTipoIstCom"
 		label="Tipo Bene"
+		layout="HORIZONTAL"
 		inputType="RADIOGROUP"/>
 
 	<fieldProperty
@@ -543,7 +572,9 @@
 	<formFieldProperty
 			name="stato" />
 
-/****** 	CATEGORIA  ***********/			
+/****** 	CATEGORIA  ***********/
+	<formFieldProperty
+		name="find_categoria_bene" />
 	<formFieldProperty
 		name="cd_categoria_bene" />
 	<formFieldProperty
@@ -601,9 +632,13 @@
 	<formFieldProperty
 		name="valore_unitario" />
 	<formFieldProperty
+		name="find_terzo" />
+	<formFieldProperty
 		name="cdTerzo" />
 	<formFieldProperty
 		name="dsTerzo" />
+	<formFieldProperty
+		name="findUnitaOperativa"/>
 	<formFieldProperty
 		name="cdUnitaOperativa"/>
 	<formFieldProperty
@@ -800,6 +835,8 @@
 
 	<findFieldProperty
 		name="ds_bene" />
+	<findFieldProperty
+		name="find_categoria_bene" />
 	<findFieldProperty
 		name="cd_categoria_beneForFreeSearch" />
 	<findFieldProperty

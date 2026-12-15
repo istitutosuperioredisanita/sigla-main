@@ -183,6 +183,8 @@ public class Buono_carico_scarico_dettBulk extends Buono_carico_scarico_dettBase
 
 	public boolean isROValore_unitario()
 	{
+		if (this.isProvenienzaOrdine())
+    		return true;
 		if (this.getStato_coge()==null)
 		   return false;
 		else   
@@ -398,4 +400,7 @@ public class Buono_carico_scarico_dettBulk extends Buono_carico_scarico_dettBase
 		return "";
 	}
 
+	public boolean isNotAbledToModifyTipoIstCom() {
+		return this.isProvenienzaOrdine();
+	}
 }

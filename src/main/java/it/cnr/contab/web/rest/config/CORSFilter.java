@@ -41,7 +41,7 @@ public class CORSFilter implements Filter {
     public static final String ACCESS_CONTROL_ALLOW_METHODS = "Access-Control-Allow-Methods";
     public static final String ACCESS_CONTROL_ALLOW_CREDENTIALS = "Access-Control-Allow-Credentials";
     public static final String GET_POST_OPTIONS_PUT_PATCH_DELETE = "GET, POST, OPTIONS, PUT, PATCH, DELETE";
-    public static final String ORIGIN_CONTENT_TYPE_ACCEPT_AUTHORIZATION = "origin, content-type, accept, authorization";
+    public static final String ORIGIN_CONTENT_TYPE_ACCEPT_AUTHORIZATION = "origin, content-type, accept, authorization, x-sigla-esercizio, x-sigla-cd-cds, x-sigla-cd-unita-organizzativa, x-sigla-cd-cdr";
 
     List<String> allowOrigins;
 

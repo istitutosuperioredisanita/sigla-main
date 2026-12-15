@@ -56,6 +56,7 @@ public class ParametriCalcoloImportoOrdine implements Cloneable, Serializable{
     BigDecimal cambioRet; 
     BigDecimal arrAliIva;
 	BigDecimal imponibileErratoPerNotaCredito;
+	Boolean calcolaInteroOrdine = Boolean.FALSE;
 
 	public Voce_ivaBulk getVoceIva() {
 		return voceIva;
@@ -217,5 +218,13 @@ public class ParametriCalcoloImportoOrdine implements Cloneable, Serializable{
 
 	public void setIvaCommerciale(Boolean ivaCommerciale) {
 		isIvaCommerciale = ivaCommerciale;
+	}
+
+	public Boolean getCalcolaInteroOrdine() {
+		return calcolaInteroOrdine;
+	}
+
+	public void setCalcolaInteroOrdine(Boolean calcolaInteroOrdine) {
+		this.calcolaInteroOrdine = calcolaInteroOrdine;
 	}
 }

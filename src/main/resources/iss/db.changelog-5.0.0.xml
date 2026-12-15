@@ -152,5 +152,8 @@
     <!-- Autore : DAVIDE MIRRA - Aggiornamento descrizione del tipo di finanziamento con codice AUT_AREE -->
     <include file="iss/update_desc_tipo_fin_aut_aree.xml"/>
 
+    <!-- Ruolo RESPONSABILE_UO per l'accesso al cruscotto limitato alla UO di contesto -->
+    <include file="iss/insert_ruolo_responsabile_uo.xml"/>
+
 
 </databaseChangeLog>

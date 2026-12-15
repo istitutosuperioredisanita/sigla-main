@@ -22,18 +22,12 @@
 package it.cnr.contab.ordmag.magazzino.bulk;
 import java.sql.Connection;
 import java.sql.Timestamp;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-import it.cnr.contab.config00.bulk.Parametri_cnrBulk;
-import it.cnr.contab.config00.pdcfin.bulk.Elemento_voceHome;
-import it.cnr.contab.config00.pdcfin.bulk.Voce_fBulk;
-import it.cnr.contab.config00.sto.bulk.CdsBulk;
-import it.cnr.contab.doccont00.core.bulk.ObbligazioneBulk;
 import it.cnr.contab.inventario00.docs.bulk.Transito_beni_ordiniBulk;
-import it.cnr.contab.ordmag.anag00.MagazzinoBulk;
 import it.cnr.contab.ordmag.anag00.TipoMovimentoMagBulk;
+import it.cnr.contab.ordmag.ordini.bulk.EvasioneOrdineRigaBulk;
 import it.cnr.contab.ordmag.ordini.bulk.OrdineAcqConsegnaBulk;
 import it.cnr.jada.UserContext;
 import it.cnr.jada.bulk.BulkHome;
@@ -44,10 +38,10 @@ import it.cnr.jada.persistency.IntrospectionException;
 import it.cnr.jada.persistency.PersistencyException;
 import it.cnr.jada.persistency.Persistent;
 import it.cnr.jada.persistency.PersistentCache;
+import it.cnr.jada.persistency.sql.ApplicationPersistencyException;
 import it.cnr.jada.persistency.sql.FindClause;
 import it.cnr.jada.persistency.sql.PersistentHome;
 import it.cnr.jada.persistency.sql.SQLBuilder;
-import it.cnr.jada.util.Orderable;
 
 public class MovimentiMagHome extends BulkHome {
 	public MovimentiMagHome(Connection conn) {
@@ -124,6 +118,47 @@ public class MovimentiMagHome extends BulkHome {
 		getHomeCache().fetchAll(uc);
 
 		return movimenti;
+	}
+	public EvasioneOrdineRigaBulk findEvasioneOrdineRiga(MovimentiMagBulk movimento ) throws IntrospectionException,PersistencyException
+	{
+		PersistentHome eorHome = getHomeCache().getHome(EvasioneOrdineRigaBulk.class);
+		SQLBuilder sql = eorHome.createSQLBuilder();
+		sql.addClause(FindClause.AND,"id_movimenti_mag", SQLBuilder.EQUALS, movimento.getPgMovimento());
+
+		List<EvasioneOrdineRigaBulk> eorList = eorHome.fetchAll(sql);
+		if (eorList.size()>1)
+			throw new ApplicationPersistencyException("Risultano più righe di evasione associate allo stesso movimento di magazzino (id: " + movimento.getPgMovimento() + ".");
+		else if (eorList.size() == 1)
+			return eorList.getFirst();
+		return null;
+	}
+	public OrdineAcqConsegnaBulk findOrdineAcqConsegna(MovimentiMagBulk movimento ) throws IntrospectionException,PersistencyException
+	{
+		EvasioneOrdineRigaBulk eorBulk = this.findEvasioneOrdineRiga(movimento);
+		if (eorBulk!=null) {
+			PersistentHome oacHome = getHomeCache().getHome(OrdineAcqConsegnaBulk.class);
+			SQLBuilder sql = oacHome.createSQLBuilder();
+			sql.addClause(FindClause.AND, "cd_cds_ordine", SQLBuilder.EQUALS, eorBulk.getCdCdsOrdine());
+			sql.addClause(FindClause.AND, "cd_unita_operativa", SQLBuilder.EQUALS, eorBulk.getCdUnitaOperativa());
+			sql.addClause(FindClause.AND, "esercizio_ordine", SQLBuilder.EQUALS, eorBulk.getEsercizioOrdine());
+			sql.addClause(FindClause.AND, "cd_numeratore_ordine", SQLBuilder.EQUALS, eorBulk.getCdNumeratoreOrdine());
+			sql.addClause(FindClause.AND, "numero_ordine", SQLBuilder.EQUALS, eorBulk.getNumeroOrdine());
+			sql.addClause(FindClause.AND, "riga_ordine", SQLBuilder.EQUALS, eorBulk.getRigaOrdine());
+			sql.addClause(FindClause.AND, "consegna", SQLBuilder.EQUALS, eorBulk.getConsegna());
+
+			List<OrdineAcqConsegnaBulk> oacList = oacHome.fetchAll(sql);
+			if (oacList.size() > 1)
+				throw new ApplicationPersistencyException("Risultano più righe di consegna associate allo stessa riga di evasione " + eorBulk.getCdCdsOrdine() +
+						"/" + eorBulk.getCdUnitaOperativa() +
+						"/" + eorBulk.getEsercizioOrdine() +
+						"/" + eorBulk.getCdNumeratoreOrdine() +
+						"/" + eorBulk.getNumeroOrdine() +
+						"/" + eorBulk.getRigaOrdine() +
+						"/" + eorBulk.getConsegna());
+			else if (oacList.size() == 1)
+				return oacList.getFirst();
+		}
+		return null;
 	}
 
 	public List<MovimentiMagBulk> getMovimentiCompresiTra(UserContext uc,Date dataInizio,Date dataFine,Integer esercizio,String codRaggrMag,String catGruppo,String codMag) throws PersistencyException {

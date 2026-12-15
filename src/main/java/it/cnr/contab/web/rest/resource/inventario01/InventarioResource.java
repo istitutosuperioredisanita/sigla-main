@@ -21,7 +21,9 @@ import it.cnr.contab.config00.sto.bulk.Unita_organizzativaBulk;
 import it.cnr.contab.docamm00.tabrif.bulk.Categoria_gruppo_inventBulk;
 import it.cnr.contab.utenze00.bp.CNRUserContext;
 import it.cnr.contab.web.rest.exception.RestException;
+import it.cnr.contab.web.rest.config.SIGLARoles;
 import it.cnr.contab.web.rest.local.inventario01.InventarioLocal;
+import it.cnr.contab.web.rest.resource.util.ResponsabileUOHelper;
 import it.cnr.jada.ejb.CRUDComponentSession;
 import jakarta.ejb.EJB;
 import jakarta.ejb.Stateless;
@@ -60,10 +62,17 @@ public class InventarioResource implements InventarioLocal {
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
 
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.SUPERVISORE);
+
         try {
             List<Unita_organizzativaBulk> dati = crudComponentSession.find(
                     userContext, Unita_organizzativaBulk.class,
                     "findRegistroInventario", userContext, esercizio, cds);
+            if (uoVincolata.isPresent()) {
+                dati = dati.stream()
+                        .filter(u -> uoVincolata.get().equals(u.getCd_unita_organizzativa()))
+                        .collect(Collectors.toList());
+            }
             LOGGER.debug("Fine REST per acquisti per struttura.");
 
             List<UnitaTotali> risultato;
@@ -111,10 +120,13 @@ public class InventarioResource implements InventarioLocal {
         CNRUserContext userContext = (CNRUserContext) securityContext.getUserPrincipal();
         Optional.ofNullable(esercizio).orElseThrow(() -> new RestException(Response.Status.BAD_REQUEST, "Errore, esercizio obbligatorio."));
 
+        final Optional<String> uoVincolata = ResponsabileUOHelper.uoVincolata(crudComponentSession, userContext, request, SIGLARoles.SUPERVISORE);
+        final String uoFiltro = ResponsabileUOHelper.uoFiltro(uoVincolata, cdUnitaOrganizzativa);
+
         try {
             List<Categoria_gruppo_inventBulk> dati = crudComponentSession.find(
                     userContext, Categoria_gruppo_inventBulk.class,
-                    "findRegistroInventario", userContext, esercizio, cdUnitaOrganizzativa);
+                    "findRegistroInventario", userContext, esercizio, uoFiltro);
             LOGGER.debug("Fine REST per acquisti per categoria gruppo.");
 
             List<UnitaTotali>  risultato = dati.stream()

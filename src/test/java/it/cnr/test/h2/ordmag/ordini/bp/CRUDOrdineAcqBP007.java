@@ -469,7 +469,7 @@ public class CRUDOrdineAcqBP007 extends ActionDeployments {
         select = new Select(getGrapheneElement("main.stato_liquidazione"));
         select.selectByValue("LIQ");
 
-        //Sulla testata fattura indico lo stato ‘Liquidabile
+        //Sulla testata fattura indico lo tipologia Commerciale
         select = new Select(getGrapheneElement("main.ti_istituz_commerc"));
         select.selectByValue("C");
 

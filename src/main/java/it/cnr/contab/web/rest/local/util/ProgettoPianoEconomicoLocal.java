@@ -57,7 +57,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/uo/{esercizio}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni UO nell'anno.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -67,7 +67,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoUO(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -82,7 +82,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/tipo-finanziamento/{esercizio}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni tipo finanziamento nell'anno.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -92,7 +92,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoTipoFinanziamento(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -104,7 +104,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/tipo-progetto/{esercizio}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni tipo progetto nell'anno.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -114,7 +114,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoTipoProgetto(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -126,7 +126,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/elemento-voce/{esercizio}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni elemento voce nell'anno.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -136,7 +136,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoElementoVoce(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -148,7 +148,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/ente-finanziatore/{esercizio}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni ente finanziatore nell'anno.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -158,7 +158,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoEnteFinanziatore(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -170,7 +170,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/uo/{esercizio}/{uo}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni progetto nell'anno della UO indicata.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -180,7 +180,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoDettaglioUO(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -194,7 +194,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/tipo-finanziamento/{esercizio}/{tipo}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni progetto nell'anno del tipo di finanziamento indicato.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -204,7 +204,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoDettaglioTipoFinanziamento(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -218,7 +218,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/tipo-progetto/{esercizio}/{tipo}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni progetto nell'anno del tipo di progetto indicato.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -228,7 +228,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoDettaglioTipoProgetto(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -242,7 +242,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/elemento-voce/{esercizio}/{codice}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni progetto nell'anno dell'elemento voce indicato.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -252,7 +252,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoDettaglioElementoVoce(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -266,7 +266,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/ente-finanziatore/{esercizio}/{cdTerzo}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata per ogni progetto nell'anno del terzo finanziatore indicato.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -276,7 +276,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoDettaglioEnteFinanziatore(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -290,7 +290,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/fondi-funzionamento/{esercizio}/codice/{cdProgetto}")
     @Operation(summary = "Analisi Fondi Funzionamento i dati mostrano la quota di funzionamento, comprensiva della quota per la sicurezza, assegnata ed utilizzata nell'anno riferita al progetto indicato.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -300,7 +300,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response fondiFunzionamentoProgetto(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)
@@ -314,7 +314,7 @@ public interface ProgettoPianoEconomicoLocal {
     @GET
     @Path("/piano-economico/{esercizio}/codice/{cdProgetto}")
     @Operation(summary = "Piano economico nell'anno riferito al progetto indicato.",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo PROGETTI oppure SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -324,7 +324,7 @@ public interface ProgettoPianoEconomicoLocal {
                     schema = @Schema(implementation = Map.class)
             )
     )
-    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE})
+    @RolesAllowed(value = {SIGLARoles.PROGETTI, SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
     Response pianoEconomicoProgetto(
             @Context HttpServletRequest request,
             @Parameter(description = "Esercizio", required = true)

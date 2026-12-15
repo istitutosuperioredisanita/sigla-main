@@ -3602,8 +3602,9 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
             });
 
             if (Optional.ofNullable(fatturaOrdineBulk).isPresent()) {
+                List<OggettoBulk> beneList = new ArrayList<>();
                 BigDecimal importoUnitario = calcoloImportoUnitario(userContext, fatturaOrdineBulk).setScale(2, RoundingMode.HALF_UP);
-                mapFatOrdine.get(fattOrdineDetKey).stream().forEach(v_fatt_ordine_detBulk -> {
+                mapFatOrdine.get(fattOrdineDetKey).forEach(v_fatt_ordine_detBulk -> {
                     if (Optional.ofNullable(v_fatt_ordine_detBulk.getNrInventario()).isPresent()) {
                         Inventario_beniBulk inventario = null;
                         try {
@@ -3635,14 +3636,14 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                                         .subtract(diff));
 
                                 inventario.setToBeUpdated();
-                                inventario = (Inventario_beniBulk) inventario_beniComponent.modificaConBulk(userContext, inventario);
+                                beneList.add(inventario);
                             } catch (ComponentException | RemoteException e) {
                                 handleException(e);
                             }
 
                         }
 
-                        if (!Optional.ofNullable(v_fatt_ordine_detBulk.getPgRigaAss()).isPresent()) {
+                        if (Optional.ofNullable(v_fatt_ordine_detBulk.getPgRigaAss()).isEmpty()) {
                             try {
                                 Ass_inv_bene_fatturaBulk ass = new Ass_inv_bene_fatturaBulk();
                                 ass.setRiga_fatt_pass((Fattura_passiva_rigaIBulk) fatturaOrdineBulk.getFatturaPassivaRiga());
@@ -3673,16 +3674,51 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                                 transito_beni_ordiniBulk = (Transito_beni_ordiniBulk) transito_beni_ordiniHome.findByPrimaryKey(new Transito_beni_ordiniBulk(v_fatt_ordine_detBulk.getIdTransito()));
                                 transito_beni_ordiniBulk.setValore_iniziale(importoUnitario);
                                 transito_beni_ordiniBulk.setToBeUpdated();
-                                transito_beni_ordiniHome.update(transito_beni_ordiniBulk, userContext);
+                                beneList.add(transito_beni_ordiniBulk);
                             } catch (PersistencyException e) {
                                 handleException(e);
                             }
                         }
                     }
                 });
+                //Aggiorno i beni per tenere conto di eventuali arrotondamenti
+                try {
+                    List<Transito_beni_ordiniBulk> listBeniTransito = beneList.stream().filter(Transito_beni_ordiniBulk.class::isInstance).map(Transito_beni_ordiniBulk.class::cast).
+                            toList();
+                    List<Inventario_beniBulk> listBeniInventario = beneList.stream().filter(Inventario_beniBulk.class::isInstance).map(Inventario_beniBulk.class::cast).
+                            toList();
+
+                    BigDecimal importoTotale = calcoloImportoTotale(userContext, fatturaOrdineBulk).setScale(2, RoundingMode.HALF_UP);
+                    BigDecimal importoTotaleInventario = listBeniInventario.stream().map(Inventario_beniBulk::getValore_unitario).reduce(BigDecimal.ZERO, BigDecimal::add);
+                    BigDecimal importoTotaleTransito = listBeniTransito.stream().map(Transito_beni_ordiniBulk::getValore_iniziale).reduce(BigDecimal.ZERO, BigDecimal::add);
+                    BigDecimal importoDiff = importoTotale.subtract(importoTotaleInventario).subtract(importoTotaleTransito);
+
+                    if (importoDiff.compareTo(BigDecimal.ZERO)!=0) {
+                        if (importoDiff.abs().compareTo(BigDecimal.valueOf(0.1))>0)
+                            throw new ComponentException("Errore allineamento inventario/scruittura economica, La differenza risulta essere superiore al limite stabilito di 0,10. Segnalare anomalia!");
+                        //scarico tutto sull'ultimo bene
+                        if (!listBeniTransito.isEmpty()) {
+                            Transito_beni_ordiniBulk lastBeneTransito = listBeniTransito.getLast();
+                            lastBeneTransito.setValore_iniziale(lastBeneTransito.getValore_iniziale().add(importoDiff));
+                        } else {
+                            if (!listBeniInventario.isEmpty()) {
+                                Inventario_beniBulk lastBeneInventario = listBeniInventario.getLast();
+                                lastBeneInventario.setValore_unitario(lastBeneInventario.getValore_unitario().add(importoDiff));
+                                lastBeneInventario.setImponibile_ammortamento(lastBeneInventario.getImponibile_ammortamento()
+                                        .add(importoDiff));
+                            }
+                        }
+                    }
+                    //Aggiorno gli oggetti
+                    for (Inventario_beniBulk inventario_beniBulk:listBeniInventario)
+                        inventario_beniComponent.modificaConBulk(userContext, inventario_beniBulk);
+                    for (Transito_beni_ordiniBulk transito_beni_ordiniBulk:listBeniTransito)
+                        transito_beni_ordiniHome.update(transito_beni_ordiniBulk, userContext);
+                } catch (ComponentException | PersistencyException | RemoteException e) {
+                    throw new RuntimeException(e);
+                }
             }
         }
-
     }
 
     public BigDecimal calcoloImportoUnitario(UserContext userContext, FatturaOrdineBulk fatturaOrdineBulk) throws ComponentException {
@@ -3698,6 +3734,20 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
         importo.setImponibile(fatturaOrdineBulk1.getImImponibile());
         importo.setImportoIvaInd(fatturaOrdineBulk1.getImIvaNd());
         return getPrezzoUnitarioFattura(userContext, importo, fatturaOrdineBulk.getFatturaPassivaRiga());
+    }
+
+    public BigDecimal calcoloImportoTotale(UserContext userContext, FatturaOrdineBulk fatturaOrdineBulk) throws ComponentException {
+        Fattura_passivaHome fatpasHome = (Fattura_passivaHome)getHomeCache(userContext).getHome(Fattura_passivaBulk.class);
+        Fattura_passiva_rigaBulk fatturaPassivaRiga = (Fattura_passiva_rigaBulk)fatpasHome.loadIfNeededObject(fatturaOrdineBulk.getFatturaPassivaRiga());
+        fatturaPassivaRiga.setFattura_passiva((Fattura_passivaBulk)fatpasHome.loadIfNeededObject(fatturaPassivaRiga.getFattura_passiva()));
+        fatturaPassivaRiga.setVoce_iva((Voce_ivaBulk)fatpasHome.loadIfNeededObject(fatturaPassivaRiga.getVoce_iva()));
+
+        BigDecimal imponibile = Optional.ofNullable(fatturaOrdineBulk.getImImponibileRettificato()).orElse(fatturaOrdineBulk.getImImponibile());
+        BigDecimal iva = Optional.ofNullable(fatturaOrdineBulk.getImIvaRettificata()).orElse(fatturaOrdineBulk.getImIva());
+
+        if (fatturaPassivaRiga.getFattura_passiva().isIstituzionale() || !fatturaPassivaRiga.getVoce_iva().isDetraibile())
+            imponibile = imponibile.add(Utility.nvl(iva));
+        return imponibile;
     }
 
     private BigDecimal getPrezzoUnitarioFattura(UserContext userContext, ImportoOrdine importo, Fattura_passiva_rigaBulk fatturaPassivaRiga) throws ComponentException {

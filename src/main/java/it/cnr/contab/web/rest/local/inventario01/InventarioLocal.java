@@ -38,14 +38,14 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Path("/inventario")
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
-@RolesAllowed(value = {SIGLARoles.SUPERVISORE})
+@RolesAllowed(value = {SIGLARoles.SUPERVISORE, SIGLARoles.RESPONSABILE_UO})
 @Tag(name = "Inventario")
 public interface InventarioLocal {
 
     @GET
     @Path("/struttura/{esercizio}")
     @Operation(summary = "Recupera i dati relativi all'inventario dei beni ragruppati per struttura",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(
@@ -66,7 +66,7 @@ public interface InventarioLocal {
     @GET
     @Path("/categoria/{esercizio}")
     @Operation(summary = "Recupera i dati relativi all'inventario dei beni ragruppati per categoria gruppo",
-            description = "Accesso consentito solo alle utenze abilitate al ruolo SUPERVISORE"
+            description = "Accesso consentito solo alle utenze abilitate al ruolo SUPERVISORE oppure RESPONSABILE_UO (limitatamente alla UO del contesto)"
     )
     @SecurityRequirement(name = "BASIC")
     @APIResponse(

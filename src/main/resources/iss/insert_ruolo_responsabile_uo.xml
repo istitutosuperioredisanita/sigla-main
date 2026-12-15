@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.5.xsd">
+
+    <!--
+        Ruolo RESPONSABILE_UO: consente l'accesso al cruscotto limitatamente ai dati
+        dell'Unità Organizzativa su cui il ruolo è assegnato (UTENTE_UNITA_RUOLO.CD_UNITA_ORGANIZZATIVA).
+    -->
+    <changeSet id="insert_tipo_ruolo_responsabile_uo" author="sigla">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM TIPO_RUOLO WHERE TIPO = 'RESPUO'</sqlCheck>
+        </preConditions>
+        <insert tableName="tipo_ruolo">
+            <column name="tipo" type="VARCHAR(6)" value="RESPUO"/>
+            <column name="ds_tipo" type="VARCHAR(50)" value="Responsabile Unità Organizzativa"/>
+            <column name="dacr" type="${date.type}" valueDate="${now}"/>
+            <column name="utcr" type="VARCHAR(20)" value="SYSTEM"/>
+            <column name="duva" type="${date.type}" valueDate="${now}"/>
+            <column name="utuv" type="VARCHAR(20)" value="SYSTEM"/>
+            <column name="pg_ver_rec" type="BIGINT" value="1"/>
+        </insert>
+    </changeSet>
+
+    <changeSet id="insert_ruolo_responsabile_uo" author="sigla">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM RUOLO WHERE CD_RUOLO = 'RESPONSABILE_UO'</sqlCheck>
+        </preConditions>
+        <insert tableName="ruolo">
+            <column name="cd_ruolo" type="VARCHAR(20)" value="RESPONSABILE_UO"/>
+            <column name="ds_ruolo" type="VARCHAR(200)" value="Responsabile UO - accesso al cruscotto limitato alla propria Unità Organizzativa"/>
+            <column name="tipo" type="VARCHAR(6)" value="RESPUO"/>
+            <column name="dacr" type="${date.type}" valueDate="${now}"/>
+            <column name="utcr" type="VARCHAR(20)" value="SYSTEM"/>
+            <column name="duva" type="${date.type}" valueDate="${now}"/>
+            <column name="utuv" type="VARCHAR(20)" value="SYSTEM"/>
+            <column name="pg_ver_rec" type="BIGINT" value="1"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>
