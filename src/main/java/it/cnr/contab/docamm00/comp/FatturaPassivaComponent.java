@@ -5782,7 +5782,7 @@ public java.util.Collection findModalita(UserContext aUC,Fattura_passiva_rigaBul
             throw handleException(e);
         }
 
-        aggiornaOrdiniMagazzino(aUC, listFatturaOrdiniOld, fatturaPassiva.getFattura_passiva_ordini());
+        aggiornaOrdiniMagazzino(aUC, listFatturaOrdiniOld, fatturaPassiva.getFattura_passiva_ordini().stream().filter(FatturaOrdineBase::getAttiva).toList());
 
         fatturaPassiva = (Fattura_passivaBulk) super.modificaConBulk(aUC, fatturaPassiva);
 

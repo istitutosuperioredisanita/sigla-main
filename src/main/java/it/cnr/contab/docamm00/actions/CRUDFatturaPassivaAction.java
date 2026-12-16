@@ -5486,8 +5486,6 @@ public class CRUDFatturaPassivaAction extends EconomicaAction {
             if (size != 0) {
                 if (size != count)
                     throw new it.cnr.jada.comp.ApplicationException("Selezione non omogenea: selezionare solo dettagli non inventariabili o solo dettagli inventariabili");
-                else if (categorieGruppo.size() != 1)
-                    throw new it.cnr.jada.comp.ApplicationException("Selezione non omogenea: selezionare solo dettagli inventariabili con stesso titolo capitolo!");
             }
             if (titoliCapitoli != null && !titoliCapitoli.isEmpty())
                 return titoliCapitoli;
