@@ -67,6 +67,7 @@ import it.cnr.si.service.dto.anagrafica.letture.PersonaWebDto;
 import it.cnr.si.service.dto.anagrafica.scritture.PersonaEntitaOrganizzativaDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.BeanNotOfRequiredTypeException;
 import org.springframework.beans.factory.NoSuchBeanDefinitionException;
 
 import jakarta.ejb.EJBException;
@@ -92,8 +93,9 @@ public class AnagraficoComponent extends UtilitaAnagraficaComponent implements I
 
     public AnagraficoComponent() {
         try {
+
             aceService = SpringUtil.getBean("aceService", AceService.class);
-        } catch (NoSuchBeanDefinitionException _ex) {
+        } catch (NoSuchBeanDefinitionException | BeanNotOfRequiredTypeException _ex) {
             logger.warn("URL of ACE is not defined");
         }
     }
