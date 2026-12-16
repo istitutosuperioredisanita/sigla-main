@@ -3607,7 +3607,7 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
             if (Optional.ofNullable(fatturaOrdineBulk).isPresent()) {
                 List<OggettoBulk> beneList = new ArrayList<>();
                 BigDecimal importoUnitario = calcoloImportoUnitario(userContext, fatturaOrdineBulk).setScale(2, RoundingMode.HALF_UP);
-                mapFatOrdine.get(fattOrdineDetKey).forEach(v_fatt_ordine_detBulk -> {
+                for (V_fatt_ordine_detBulk v_fatt_ordine_detBulk : mapFatOrdine.get(fattOrdineDetKey)) {
                     if (Optional.ofNullable(v_fatt_ordine_detBulk.getNrInventario()).isPresent()) {
                         Inventario_beniBulk inventario = null;
                         try {
@@ -3622,7 +3622,7 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                                 inventario = (Inventario_beniBulk)bulk;
                             }
                         } catch (PersistencyException|ComponentException | RemoteException e){
-                            handleException(e);
+                            throw handleException(e);
                         }
 
                         inventario.setValore_unitario(importoUnitario);
@@ -3660,7 +3660,7 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                                 super.creaConBulk(userContext, ass);
 
                             } catch (ComponentException | RemoteException e) {
-                                handleException(e);
+                                throw handleException(e);
                             }
                         }
                     } else {
@@ -3672,11 +3672,11 @@ public class FatturaPassivaComponent extends ScritturaPartitaDoppiaFromDocumento
                                 transito_beni_ordiniBulk.setToBeUpdated();
                                 beneList.add(transito_beni_ordiniBulk);
                             } catch (PersistencyException e) {
-                                handleException(e);
+                                throw  handleException(e);
                             }
                         }
                     }
-                });
+                };
                 //Aggiorno i beni per tenere conto di eventuali arrotondamenti
                 try {
                     List<Transito_beni_ordiniBulk> listBeniTransito = beneList.stream().filter(Transito_beni_ordiniBulk.class::isInstance).map(Transito_beni_ordiniBulk.class::cast).
