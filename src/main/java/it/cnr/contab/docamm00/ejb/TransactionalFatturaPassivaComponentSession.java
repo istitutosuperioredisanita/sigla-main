@@ -19,6 +19,7 @@ package it.cnr.contab.docamm00.ejb;
 
 import it.cnr.contab.anagraf00.core.bulk.BancaBulk;
 import it.cnr.contab.anagraf00.core.bulk.Modalita_pagamentoBulk;
+import it.cnr.contab.anagraf00.tabter.bulk.NazioneBulk;
 import it.cnr.contab.docamm00.docs.bulk.*;
 import it.cnr.contab.docamm00.fatturapa.bulk.DocumentoEleTestataBulk;
 import it.cnr.contab.doccont00.core.bulk.OptionRequestParameter;
@@ -1528,6 +1529,24 @@ public class TransactionalFatturaPassivaComponentSession extends it.cnr.jada.ejb
             } catch (it.cnr.jada.persistency.PersistencyException ex) {
                 throw ex;
             } catch (it.cnr.jada.persistency.IntrospectionException ex) {
+                throw ex;
+            } catch (Throwable ex) {
+                throw new java.rmi.RemoteException("Uncaugth exception", ex);
+            }
+        }
+    }
+
+    @Override
+    public NazioneBulk nazioneFattura(UserContext param0, Fattura_passivaBulk param1) throws ComponentException, RemoteException {
+        try {
+            return (NazioneBulk) invoke("nazioneFattura", new Object[]{param0,
+                    param1});
+        } catch (java.rmi.RemoteException e) {
+            throw e;
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            try {
+                throw e.getTargetException();
+            } catch (it.cnr.jada.comp.ComponentException ex) {
                 throw ex;
             } catch (Throwable ex) {
                 throw new java.rmi.RemoteException("Uncaugth exception", ex);

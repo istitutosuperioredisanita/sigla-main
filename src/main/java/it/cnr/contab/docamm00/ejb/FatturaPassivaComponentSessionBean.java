@@ -19,6 +19,7 @@ package it.cnr.contab.docamm00.ejb;
 
 import it.cnr.contab.anagraf00.core.bulk.BancaBulk;
 import it.cnr.contab.anagraf00.core.bulk.Modalita_pagamentoBulk;
+import it.cnr.contab.anagraf00.tabter.bulk.NazioneBulk;
 import it.cnr.contab.docamm00.comp.FatturaPassivaComponent;
 import it.cnr.contab.docamm00.docs.bulk.AutofatturaBulk;
 import it.cnr.contab.docamm00.docs.bulk.Fattura_passivaBulk;
@@ -1551,6 +1552,20 @@ public class FatturaPassivaComponentSessionBean extends it.cnr.jada.ejb.CRUDComp
             component_invocation_succes(param0, componentObj);
             return result;
 
+        } catch (RuntimeException e) {
+            throw uncaughtRuntimeException(param0, componentObj, e);
+        } catch (Error e) {
+            throw uncaughtError(param0, componentObj, e);
+        }
+    }
+
+    @Override
+    public NazioneBulk nazioneFattura(UserContext param0, Fattura_passivaBulk param1) throws ComponentException, RemoteException {
+        pre_component_invocation(param0, componentObj);
+        try {
+            NazioneBulk result = ((FatturaPassivaComponent) componentObj).nazioneFattura( param0,param1);
+            component_invocation_succes(param0, componentObj);
+            return result;
         } catch (RuntimeException e) {
             throw uncaughtRuntimeException(param0, componentObj, e);
         } catch (Error e) {

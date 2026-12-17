@@ -20,6 +20,7 @@ package it.cnr.contab.docamm00.bp;
 import it.cnr.contab.anagraf00.core.bulk.AnagraficoBulk;
 import it.cnr.contab.anagraf00.core.bulk.TelefonoBulk;
 import it.cnr.contab.anagraf00.core.bulk.TerzoBulk;
+import it.cnr.contab.anagraf00.tabter.bulk.NazioneBulk;
 import it.cnr.contab.config00.bulk.Configurazione_cnrBulk;
 import it.cnr.contab.config00.ejb.EsercizioComponentSession;
 import it.cnr.contab.config00.sto.bulk.Unita_organizzativaBulk;
@@ -64,16 +65,15 @@ import it.cnr.si.spring.storage.StoreService;
 import it.cnr.si.spring.storage.config.StoragePropertyNames;
 import it.gov.agenziaentrate.ivaservizi.docs.xsd.fatture.v1.RegimeFiscaleType;
 import it.gov.agenziaentrate.ivaservizi.docs.xsd.fatture.v1.TipoDocumentoType;
+import jakarta.ejb.EJBException;
+import jakarta.mail.util.ByteArrayDataSource;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.jsp.JspWriter;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.mail2.core.EmailException;
 import org.springframework.web.util.UriUtils;
 
-import jakarta.ejb.EJBException;
-import jakarta.mail.util.ByteArrayDataSource;
-
-import jakarta.servlet.jsp.JspWriter;
 import javax.xml.transform.Source;
 import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerException;
@@ -531,7 +531,7 @@ public class CRUDFatturaPassivaElettronicaBP extends AllegatiCRUDBP<AllegatoFatt
 			}			
 		}
 	}
-	
+
 	public OggettoBulk completaFatturaPassiva(ActionContext context, Fattura_passivaBulk fatturaPassivaBulk, CRUDFatturaPassivaBP nbp, Fattura_passivaBulk fatturaPassivaDiRiferimento, Boolean isFatturaVazione) throws BusinessProcessException {
     	try {    		
 			CRUDFatturaPassivaAction action = new CRUDFatturaPassivaAction();
@@ -556,11 +556,15 @@ public class CRUDFatturaPassivaElettronicaBP extends AllegatiCRUDBP<AllegatoFatt
 				fatturaPassivaBulk.setPg_fattura_passiva(documentoEleTestata.getIdentificativoSdi());
 				fatturaPassivaBulk.setDt_registrazione(documentoEleTestata.getDocumentoEleTrasmissione().getDataRicezione());
 			}
+
             fatturaPassivaBulk.impostaDataScadenza();
             Calendar date = Calendar.getInstance();
             date.setTimeInMillis(documentoEleTestata.getDataDocumento().getTime());
             date.add(Calendar.MONTH, 1);	    	
 	    	fatturaPassivaBulk.setDs_fattura_passiva(documentoEleTestata.getCausale());
+			// Recupera la Nazione
+			fatturaPassivaBulk.setNazioneFattura(comp.nazioneFattura( context.getUserContext(),fatturaPassivaBulk));
+
 	    	fatturaPassivaBulk.setFl_intra_ue(Boolean.FALSE);
 	    	fatturaPassivaBulk.setFl_extra_ue(Boolean.FALSE);
 	    	fatturaPassivaBulk.setFl_san_marino_senza_iva(Boolean.FALSE);

@@ -49,6 +49,19 @@ public NazioneBulk findNazione(String tipoNazione) throws PersistencyException{
 
 	return nazione;
 }
+	public NazioneBulk findNazioneByCdIso(String cd_iso) throws PersistencyException{
+		SQLBuilder sql = createSQLBuilder();
+		sql.addClause("AND", "cd_iso", sql.EQUALS, cd_iso);
+		sql.addOrderBy("pg_nazione");
+		NazioneBulk nazione = null;
+
+		Broker broker = createBroker(sql);
+		if (broker.next())
+			nazione = (NazioneBulk)fetch(broker);
+		broker.close();
+
+		return nazione;
+	}
 /**
  * Imposta il pg_nazione di un oggetto <code>NazioneBulk</code>.
  *

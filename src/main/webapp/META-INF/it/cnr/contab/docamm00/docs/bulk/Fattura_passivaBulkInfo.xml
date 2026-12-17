@@ -437,13 +437,11 @@
             inputSize="30"
             inputType="SELECT"
             label="Term. pagamento"/>
-
-
     <fieldProperty
             name="fl_san_marino_con_iva"
             property="fl_san_marino_con_iva"
             inputType="CHECKBOX"
-            readonlyProperty="abledToModifyFlagsTipoFattura"
+            readonlyProperty="ROFl_san_marino_con_iva"
             enabledOnSearch="true"
             label="S. Marino con IVA"/>
     <fieldProperty

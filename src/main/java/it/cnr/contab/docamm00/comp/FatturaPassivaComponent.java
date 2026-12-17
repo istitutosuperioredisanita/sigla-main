@@ -21,6 +21,7 @@ import it.cnr.contab.anagraf00.core.bulk.*;
 import it.cnr.contab.anagraf00.ejb.AnagraficoComponentSession;
 import it.cnr.contab.anagraf00.tabrif.bulk.Rif_modalita_pagamentoBulk;
 import it.cnr.contab.anagraf00.tabter.bulk.NazioneBulk;
+import it.cnr.contab.anagraf00.tabter.bulk.NazioneHome;
 import it.cnr.contab.coepcoan00.comp.ScritturaPartitaDoppiaFromDocumentoComponent;
 import it.cnr.contab.coepcoan00.core.bulk.*;
 import it.cnr.contab.config00.bulk.*;
@@ -9631,6 +9632,15 @@ public java.util.Collection findModalita(UserContext aUC,Fattura_passiva_rigaBul
             throw new ApplicationMessageFormatException("Errore nell'estrazione dell'autofattura");
         }
 
+    }
+    public NazioneBulk nazioneFattura(UserContext uc, Fattura_passivaBulk fp) throws ComponentException {
+        NazioneHome nazioneHome = (NazioneHome) getHomeCache(uc).getHome(NazioneBulk.class);
+        try {
+            return nazioneHome.findNazioneByCdIso(fp.getDocumentoEleTestata().getDocumentoEleTrasmissione().getPrestatoreNazione());
+
+        } catch (PersistencyException e) {
+            throw new ApplicationMessageFormatException("Errore nell'estrazione della Nazione");
+        }
     }
 
     public SQLBuilder selectVoce_epByClause(UserContext userContext, Fattura_passiva_rigaIBulk fatturaPassivaRigaIBulk, ContoBulk contoBulk, CompoundFindClause clause)  throws ComponentException, EJBException, RemoteException {

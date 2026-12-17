@@ -211,6 +211,16 @@ public abstract class Fattura_passivaBulk
     private boolean fromAmministra = Boolean.FALSE;
 
     private boolean isEnabledToInsertLettera= Boolean.TRUE;
+
+    public NazioneBulk getNazioneFattura() {
+        return nazioneFattura;
+    }
+
+    public void setNazioneFattura(NazioneBulk nazioneFattura) {
+        this.nazioneFattura = nazioneFattura;
+    }
+
+    private NazioneBulk nazioneFattura=null;
     /*
      * Le variabili isDetailDoubled e isDocumentoModificabile servono per gestire il caso in cui l'utente
      * non potendo modificare il documento procede solo a sdoppiare la riga di dettaglio. In tal caso la
@@ -2229,7 +2239,8 @@ public abstract class Fattura_passivaBulk
 
         return isAbledToModifyTipoFattura() ||
                 (getFornitore() != null &&
-                        getFornitore().getCrudStatus() == OggettoBulk.NORMAL);
+                        getFornitore().getCrudStatus() == OggettoBulk.NORMAL
+                && !isElettronica());
     }
 
     /**
@@ -2556,7 +2567,7 @@ public abstract class Fattura_passivaBulk
      */
 
     public boolean isROFl_extra_ue() {
-        return isAbledToModifyFlagsTipoFattura() || isPromiscua() || isElettronica() || getFl_split_payment() == null || getFl_split_payment();
+        return isAbledToModifyFlagsTipoFattura() || isPromiscua() || (isElettronica() &&   !tipoNazione(NazioneBulk.EXTRA_CEE)) || getFl_split_payment() == null || getFl_split_payment();
     }
 
     /**
@@ -2566,7 +2577,7 @@ public abstract class Fattura_passivaBulk
      */
 
     public boolean isROFl_intra_ue() {
-        return isAbledToModifyFlagsTipoFattura() || isPromiscua() || isElettronica() || getFl_split_payment() == null || getFl_split_payment();
+        return isAbledToModifyFlagsTipoFattura() || isPromiscua() || ( isElettronica() &&  !tipoNazione(NazioneBulk.CEE))  || getFl_split_payment() == null || getFl_split_payment();
     }
 
     /**
@@ -2574,10 +2585,23 @@ public abstract class Fattura_passivaBulk
      *
      * @return boolean
      */
+    private Boolean tipoNazione( String tipoAtteso){
+        if ( Optional.ofNullable(this.getNazioneFattura()).isPresent())
+            return this.getNazioneFattura().isTipoNazione( tipoAtteso);
+        return Boolean.FALSE;
+    }
+
+    private boolean isRoFl_san_marino(){
+        return isAbledToModifyFlagsTipoFattura() || isPromiscua() || ( isElettronica() && !tipoNazione(NazioneBulk.SAN_MARINO));
+    }
+    public boolean isROFl_san_marino_con_iva() {
+        return isRoFl_san_marino();
+    }
 
     public boolean isROFl_san_marino_senza_iva() {
-        return isAbledToModifyFlagsTipoFattura() || isPromiscua() || isElettronica();
+        return isRoFl_san_marino();
     }
+
 
     /**
      * Restituisce <code>true</code> se il sezionale ? di tipo Istituzionale

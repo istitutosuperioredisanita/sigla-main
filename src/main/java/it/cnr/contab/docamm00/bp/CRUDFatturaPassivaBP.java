@@ -679,6 +679,7 @@ public abstract class CRUDFatturaPassivaBP extends AllegatiCRUDBP<AllegatoFattur
             bulk = super.initializeModelForEdit(context, bulk);
             if ( this instanceof CRUDFatturaPassivaAmministraBP)
                 ((Fattura_passivaBulk)bulk).setFromAmministra(Boolean.TRUE);
+
             Boolean liqIvaAnticipataFattPassiva = Utility.createConfigurazioneCnrComponentSession().
                     isLiqIvaAnticipataFattPassiva(context.getUserContext(), ((Fattura_passivaBulk)bulk).getDt_registrazione());
             ((Fattura_passivaBulk)bulk).setFl_bloccoAttivoDtReg(liqIvaAnticipataFattPassiva);
@@ -1646,7 +1647,7 @@ public abstract class CRUDFatturaPassivaBP extends AllegatiCRUDBP<AllegatoFattur
                     getInputPrefix(), getStatus(), getFieldValidationMap(), this.getParentRoot().isBootstrap());
         } else
             super.writeFormInput(jspwriter, s, s1, flag, s2, s3);
-    }
+        }
 
     public SimpleDetailCRUDController getCrudDocEleAllegatiColl() {
         return crudDocEleAllegatiColl;
