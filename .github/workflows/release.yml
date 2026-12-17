@@ -25,6 +25,7 @@ jobs:
         env:
           GITHUB_USERNAME: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGES_TOKEN: ${{ secrets.ISS_PAT }}
       - name: Ensure tags are up to date
         run: git fetch --tags --force 
       - name: Generate CHANGELOG.md
