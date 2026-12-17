@@ -1,3 +1,16 @@
+## Release 8.0.54  -- _December 16, 2026_ 
+**Changes**
+
+>**1. Eliminato limite in fase di contabilizzazione righe fatture di selezione solo dettagli inventariabili con stesso titolo capitolo.**
+> * `2. Fix salvatgaggio fattura passiva con ordini.`
+>
+>[46bc8685e8e5272](https://github.com/istitutosuperioredisanita/sigla-main/commit/46bc8685e8e5272) raffaele.pagano *December 16, 2026*
+
+>**Bumped version to 8.0.53**
+>
+>[85eaa89161f2cd2](https://github.com/istitutosuperioredisanita/sigla-main/commit/85eaa89161f2cd2) dirgensa *December 15, 2026*
+
+
 ## Release 8.0.53  -- _December 15, 2026_ 
 **Changes**
 
