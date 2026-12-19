@@ -53,6 +53,9 @@
             <!-- JVM arguments
                  Per il debug remoto in locale:
                  -Darquillian.debug.args="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:8787" -->
+            <!-- Pool DB: in test si fa login a ogni classe senza logout e le sessioni
+                 precedenti restano vive: con 10 connessioni il pool si esauriva.
+                 (BP008: IJ000655 dopo 5s di attesa). -->
             <!-- Gli scheduler Spring sono disattivati nei test (cron sul 30 febbraio = mai):
                  la stampa JSON girava ogni 30s e SIOPE+/PEC/GECO/mail a orari fissi,
                  accedendo al DB H2 condiviso durante i test Selenium -->
@@ -70,7 +73,7 @@
                 -Dsigla.db.user=sa
                 -Dsigla.db.password=sa
                 -Dsigla.db.min-pool-size=2
-                -Dsigla.db.max-pool-size=10
+                -Dsigla.db.max-pool-size=50
                 -Dsigla.db.background-validation=false
                 -Dspring.profiles.active=liquibase-test
                 -Dliquibase.bootstrap.esercizio=2025
