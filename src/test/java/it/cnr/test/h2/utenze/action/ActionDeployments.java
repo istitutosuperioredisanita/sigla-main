@@ -40,7 +40,9 @@ import java.nio.file.StandardCopyOption;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.util.Date;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
@@ -69,6 +71,12 @@ public class ActionDeployments extends DeploymentsH2 {
 
     /** Dopo quanti ms senza esito si rientra nel frame corrente (vedi waitInCurrentFrame) */
     private static final long FRAME_REENTRY_MILLIS = 3000;
+
+    /**
+     * Locator con cui e' stata trovata ogni riga di tabella restituita ai test:
+     * serve a ritrovarla se nel frattempo la pagina e' stata ricaricata.
+     */
+    private final Map<WebElement, By> rowLocators = new IdentityHashMap<>();
 
     /** Ultimo frame applicativo in cui si e' entrati (menu_tree o workspace), null se nessuno */
     private String currentFrame;
@@ -351,11 +359,14 @@ public class ActionDeployments extends DeploymentsH2 {
 
     protected GrapheneElement getTableRowElement(String tableName, int numberRow) {
         String onclick = "javascript:select('" + tableName + "'," + numberRow + ")";
-        return Optional.ofNullable(this.getWebElement(By.xpath("//tr[contains(@onclick, \"" + onclick + "\")]")))
+        By locator = By.xpath("//tr[contains(@onclick, \"" + onclick + "\")]");
+        GrapheneElement row = Optional.ofNullable(this.getWebElement(locator))
                 .filter(GrapheneElement.class::isInstance)
                 .map(GrapheneElement.class::cast)
                 .orElseThrow(() -> new RuntimeException("Cannot find Element <tr> with tableName " + tableName +
                         " and numberRow: " + numberRow));
+        rowLocators.put(row, locator);
+        return row;
     }
 
     /**
@@ -383,11 +394,13 @@ public class ActionDeployments extends DeploymentsH2 {
                         " and numberRow: " + numberRow);
             }
         }
-        return Optional.ofNullable(el)
+        GrapheneElement row = Optional.ofNullable(el)
                 .filter(GrapheneElement.class::isInstance)
                 .map(GrapheneElement.class::cast)
                 .orElseThrow(() -> new RuntimeException("Cannot find Element <tr> with tableName " + tableName +
                         " and numberRow: " + numberRow));
+        rowLocators.put(row, locator);
+        return row;
     }
 
     /**
@@ -491,9 +504,27 @@ public class ActionDeployments extends DeploymentsH2 {
                 .click();
     }
 
+    /**
+     * Spunta la checkbox di selezione di una riga gia' trovata.
+     * Nei test la riga viene spesso prima cliccata (rowElement.click()), e il click
+     * sulla riga invia il form (select() -> doSelection): la pagina viene ricaricata
+     * e l'elemento diventa stale. Si attende quindi la fine dell'invio e, se la riga
+     * non e' piu' nel DOM, la si ritrova con lo stesso locator nella nuova pagina.
+     */
     protected void doSelectTableRow(GrapheneElement rowElement, String elementName) {
         String name = elementName + ".selection";
-        Optional.ofNullable(rowElement.findElement(By.name(name)))
+        waitForPendingSubmit();
+        WebElement checkbox;
+        try {
+            checkbox = rowElement.findElement(By.name(name));
+        } catch (StaleElementReferenceException e) {
+            By locator = rowLocators.get(rowElement);
+            if (locator == null) {
+                throw e;
+            }
+            checkbox = getWebElement(locator).findElement(By.name(name));
+        }
+        Optional.ofNullable(checkbox)
                 .orElseThrow(() -> new RuntimeException("Cannot find Element selection in Element <tr> with name " + elementName))
                 .click();
     }
