@@ -23,6 +23,14 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
           cache: 'maven'
+
+      - name: Cache driver Selenium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/selenium
+          key: selenium-${{ runner.os }}-${{ hashFiles('pom.xml') }}
+          restore-keys: selenium-${{ runner.os }}-
+
       - name: Integration Test
         # "verify" (e non "integration-test") fa fallire la build se i test falliscono
         run: |

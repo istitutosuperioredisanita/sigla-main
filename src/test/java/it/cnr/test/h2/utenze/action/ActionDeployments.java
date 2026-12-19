@@ -117,7 +117,46 @@ public class ActionDeployments extends DeploymentsH2 {
      * ed lo restituisce. Un solo wait invece del doppio waitGui precedente.
      */
     protected WebElement getWebElement(By elementLocator) {
-        return waitInCurrentFrame(ExpectedConditions.presenceOfElementLocated(elementLocator));
+        waitForPendingSubmit();
+        try {
+            return waitInCurrentFrame(ExpectedConditions.presenceOfElementLocated(elementLocator));
+        } catch (TimeoutException e) {
+            salvaScreenshot("getWebElement_" + elementLocator);
+            throw e;
+        }
+    }
+
+    /**
+     * Le pagine SIGLA inviano il form con submitForm(), che imposta
+     * document.mainForm.submitted = true finche' la nuova pagina non arriva.
+     * In quel lasso i pulsanti della vecchia pagina restano visibili e
+     * cliccabili, ma disableDblClick() scarta in silenzio ogni nuovo click
+     * (es. "Disponibilita' Voce" cliccato subito dopo la ricerca della voce):
+     * il test crede di aver cliccato e poi aspetta per 30s un elemento che
+     * non arrivera' mai. Qui si attende che l'invio in corso sia terminato,
+     * cioe' che nel frame corrente ci sia una pagina con il form non inviato.
+     * Se non c'e' nessun invio in corso il costo e' un solo executeScript.
+     */
+    private void waitForPendingSubmit() {
+        try {
+            waitInCurrentFrame(driver -> {
+                try {
+                    Object pending = ((JavascriptExecutor) driver).executeScript(
+                            "var f = document.forms['mainForm'];" +
+                            // con target (stampe in nuova finestra) la pagina non viene sostituita
+                            "return !!(f && f.submitted === true && !f.target);");
+                    return Boolean.FALSE.equals(pending) ? Boolean.TRUE : null;
+                } catch (UnhandledAlertException e) {
+                    // la risposta e' arrivata con un alert: lo gestisce il chiamante
+                    return Boolean.TRUE;
+                } catch (JavascriptException e) {
+                    // pagina in caricamento: si riprova al prossimo polling
+                    return null;
+                }
+            });
+        } catch (TimeoutException e) {
+            LOGGER.warn("Invio del form ancora in corso dopo {}s, si prosegue comunque", ELEMENT_TIMEOUT_SECONDS);
+        }
     }
 
     /**
@@ -264,6 +303,7 @@ public class ActionDeployments extends DeploymentsH2 {
         int attempts = 0;
         while (true) {
             try {
+                waitForPendingSubmit();
                 WebElement button = waitInCurrentFrame(ExpectedConditions.elementToBeClickable(buttonLocator));
                 button.click();
                 return;
@@ -296,7 +336,11 @@ public class ActionDeployments extends DeploymentsH2 {
             Path targetDir = Paths.get("target/screenshots");
             Files.createDirectories(targetDir);
             String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
-            Path target = targetDir.resolve("findAndClickButton_" + timestamp + ".png");
+            String prefix = label.replaceAll("[^A-Za-z0-9_.-]+", "_");
+            if (prefix.length() > 80) {
+                prefix = prefix.substring(0, 80);
+            }
+            Path target = targetDir.resolve(prefix + "_" + timestamp + ".png");
             Files.copy(screenshot.toPath(), target, StandardCopyOption.REPLACE_EXISTING);
             System.out.println("label: " + label);
             System.out.println("Screenshot salvato: " + target.toAbsolutePath());
