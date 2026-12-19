@@ -53,6 +53,9 @@
             <!-- JVM arguments
                  Per il debug remoto in locale:
                  -Darquillian.debug.args="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:8787" -->
+            <!-- Gli scheduler Spring sono disattivati nei test (cron sul 30 febbraio = mai):
+                 la stampa JSON girava ogni 30s e SIOPE+/PEC/GECO/mail a orari fissi,
+                 accedendo al DB H2 condiviso durante i test Selenium -->
             <property name="javaVmArguments">
                 ${arquillian.debug.args:}
                 -Xms512m -Xmx3g -XX:+UseG1GC -XX:MaxGCPauseMillis=200
@@ -74,6 +77,15 @@
                 -Dcors.allow-origin=http://localhost:9000
                 "-Dquery.timestamp=SELECT '2025-10-25 00:00:00.000'"
                 "-Dquery.date=SELECT DATE_TRUNC('DAY', '2025-10-25')"
+                "-Dprint.jsondatasource.cron.expression=0 0 0 30 2 *"
+                "-Dpec.cron.expression=0 0 0 30 2 *"
+                "-Dsiopeplus.cron.expression=0 0 0 30 2 *"
+                "-Dallinea.notifiche.cron.expression=0 0 0 30 2 *"
+                "-Daggiorna.geco.cron.expression=0 0 0 30 2 *"
+                "-Ddelete.messaggi.cron.expression=0 0 0 30 2 *"
+                "-Dsitamm.sendAlertMail.cron.expression=0 0 0 30 2 *"
+                -Dsitamm.sendAlertMail.cron.enabled=false
+                -Dcron.happysign.active=false
             </property>
         </configuration>
     </container>
