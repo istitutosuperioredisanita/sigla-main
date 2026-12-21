@@ -2737,13 +2737,20 @@ public abstract class Fattura_passivaBulk
      * @return boolean
      */
     public boolean isROTi_bene_servizio() {
+        if ( isFatturaElettronicaEstera()){
+            return   !(((getFl_extra_ue() != null && getFl_extra_ue().booleanValue()) ||
+                    (getFl_intra_ue() != null && getFl_intra_ue().booleanValue()) ||
+                    (getFl_san_marino_senza_iva() != null && getFl_san_marino_senza_iva().booleanValue())));
+        }
 
         return    //isCommerciale() &&
-                ((getFl_extra_ue() != null && getFl_extra_ue().booleanValue()) ||
+                    ((getFl_extra_ue() != null && getFl_extra_ue().booleanValue()) ||
                         (getFl_intra_ue() != null && getFl_intra_ue().booleanValue()) ||
                         (getFl_san_marino_senza_iva() != null && getFl_san_marino_senza_iva().booleanValue())) &&
                         getFattura_passiva_dettColl() != null &&
                         !getFattura_passiva_dettColl().isEmpty();
+
+
     }
 
     /**
@@ -3887,5 +3894,9 @@ public abstract class Fattura_passivaBulk
 
     public void setEnabledToInsertLettera(boolean enabledToInsertLettera) {
         isEnabledToInsertLettera = enabledToInsertLettera;
+    }
+
+    public Boolean isFatturaElettronicaEstera(){
+        return isElettronica() && ( tipoNazione(NazioneBulk.SAN_MARINO)|| tipoNazione(NazioneBulk.EXTRA_CEE)|| tipoNazione(NazioneBulk.CEE));
     }
 }
