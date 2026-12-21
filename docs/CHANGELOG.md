@@ -1,3 +1,42 @@
+## Release 8.0.55  -- _December 21, 2026_ 
+**Changes**
+
+>**GESTIONE PROGETTI SCADUTI CON VOCI DI BILANCIO CON DEROGA - possibilità di modificare un progetto anche a fronte di PE con anni successivi se, in questi, sono presenti voci di bilancio che hanno giorni di deroga**
+>
+>[70a6fb272d12ced](https://github.com/istitutosuperioredisanita/sigla-main/commit/70a6fb272d12ced) tomada_valentina *December 21, 2026*
+
+>**Fix nuovo artefatto 1.0.3 per sigla-ws.client**
+>
+>[b8789b9723f2d49](https://github.com/istitutosuperioredisanita/sigla-main/commit/b8789b9723f2d49) csalvio *December 21, 2026*
+
+>**Adeguamento aggiornamenti SDI Gennaio 2027**
+>
+>[452a88f1d930712](https://github.com/istitutosuperioredisanita/sigla-main/commit/452a88f1d930712) csalvio *December 21, 2026*
+
+>**test: re-locate table row after page reload in doSelectTableRow**
+>
+>[b243aa0b3f9130a](https://github.com/istitutosuperioredisanita/sigla-main/commit/b243aa0b3f9130a) marco.spasiano *December 19, 2026*
+
+>**test: raise H2 connection pool to 50 in integration tests**
+>
+>[80ea0dd4e2ec350](https://github.com/istitutosuperioredisanita/sigla-main/commit/80ea0dd4e2ec350) marco.spasiano *December 19, 2026*
+
+>**test: disable Spring schedulers in integration tests, cache Selenium driver in CI & wait for pending form submit before clicking, screenshot on element timeout**
+>
+>[fe0e8aa1b6394a4](https://github.com/istitutosuperioredisanita/sigla-main/commit/fe0e8aa1b6394a4) marco.spasiano *December 19, 2026*
+
+>**CI: aggiunto PACKAGES_TOKEN ai workflow Maven (fix 401)**
+> * `Le dipendenze signature-flow, ace-iss-client e happysign su GitHub`
+> * `Packages richiedono il PAT ISS_PAT. Aggiunto PACKAGES_TOKEN a`
+> * `nightly_build, maven e release, e i relativi server in settings.xml.`
+>
+>[ca4717e44172726](https://github.com/istitutosuperioredisanita/sigla-main/commit/ca4717e44172726) Mirra Davide *December 17, 2026*
+
+>**Bumped version to 8.0.54**
+>
+>[002f809f9bd3b93](https://github.com/istitutosuperioredisanita/sigla-main/commit/002f809f9bd3b93) dirgensa *December 17, 2026*
+
+
 ## Release 8.0.54  -- _December 16, 2026_ 
 **Changes**
 
